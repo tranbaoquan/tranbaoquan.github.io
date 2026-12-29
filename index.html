@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sảnh game</title>
+<meta name="description" content="Mấy trò nhỏ chơi ngay trên web, điện thoại hay máy tính đều được.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%232f2a3b' d='M1 2h6v4H1z'/%3E%3Cpath fill='%23fff' d='M2 3h1v2H2z'/%3E%3Cpath fill='%23d8343f' d='M5 3h1v1H5zM4 4h1v1H4z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:light;margin:0;min-height:100vh;background:#ffc83d;color:#2f2a3b;font:23px/1.25 "VT323",ui-monospace,monospace}
+main{max-width:1040px;margin:auto;padding:clamp(24px,6vh,64px) 18px 40px}
+h1{margin:0;font-size:clamp(56px,13vw,96px);line-height:.9;font-weight:400}
+header p{margin:10px 0 28px;max-width:32em}
+#games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px}
+#games a{display:flex;flex-direction:column;color:inherit;text-decoration:none;background:#fff;border:4px solid #2f2a3b;box-shadow:0 8px 0 #2f2a3b}
+#games a:hover{transform:translateY(-3px);box-shadow:0 11px 0 #2f2a3b}
+#games a:active{transform:translateY(6px);box-shadow:0 2px 0 #2f2a3b}
+#games a:focus-visible{outline:4px solid #fff;outline-offset:4px}
+img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-bottom:4px solid #2f2a3b;background:#4ec0ca}
+.t{padding:14px 18px 18px;display:grid;gap:4px;flex:1;align-content:start}
+h2{margin:0;font-size:36px;line-height:1;font-weight:400}
+.t p{margin:0;color:#574f66;font-size:21px;line-height:1.15}
+.b{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;align-self:end}
+.go{background:#c8323c;color:#fff;border:3px solid #2f2a3b;padding:5px 20px;font-size:25px}
+footer{margin-top:34px;font-size:20px}
+@media(prefers-reduced-motion:reduce){#games a:hover,#games a:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sảnh game</h1>
+    <p>Chọn một trò rồi chơi luôn, không cần cài hay đăng nhập. Điện thoại và máy tính đều được.</p>
+  </header>
+  <section id="games" aria-label="Danh sách trò chơi"></section>
+  <footer>Kỷ lục chỉ lưu trên máy đang chơi.</footer>
+</main>
+<script>
+{
+// Thêm trò mới: thêm một dòng vào đây và một ảnh 960x600 vào thư mục anh/
+const phut = n => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
+const GAMES = [
+  { ten: 'Sống sót văn phòng', link: '/vanphong/', anh: 'anh/vanphong.png', ta: 'Né bug, email, deadline và Sếp. Trụ được bao lâu?', khoa: 'vanphong-kyluc', diem: phut },
+  { ten: 'Flappy Bird', link: '/flappybird/', anh: 'anh/flappybird.png', ta: 'Chạm để vỗ cánh, lách qua khe ống.', khoa: 'flappy-kyluc', diem: n => n + ' điểm' },
+];
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const best = k => { try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } };
+function draw() {
+  document.getElementById('games').replaceChildren(...GAMES.map(t => {
+    const a = el('a'), img = el('img'), box = el('div', 't'), row = el('div', 'b'), n = best(t.khoa);
+    a.href = t.link; img.src = t.anh; img.alt = 'Cảnh trong trò ' + t.ten; img.width = 960; img.height = 600;
+    row.append(el('span', '', n ? 'Kỷ lục: ' + t.diem(n) : 'Chưa chơi lần nào'), el('span', 'go', 'Chơi'));
+    box.append(el('h2', '', t.ten), el('p', '', t.ta), row); a.append(img, box);
+    return a;
+  }));
+}
+draw();
+addEventListener('pageshow', e => { if (e.persisted) draw(); }); // bấm Quay lại từ trò thì cập nhật kỷ lục
+}
+</script>
+</body>
+</html>
