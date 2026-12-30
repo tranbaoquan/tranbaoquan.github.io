@@ -164,6 +164,7 @@ function step(S, dir = -1, act = false) {
     }
     if (c === ROCK && g[b] === LAVA) { if (!fall[i]) { fall[i] = 2; m[i] = S.len[i] = 3; S.q[i] = 9; } else { put(i, b, 2, DI); fall[b] = 3; } continue; }
     if (to < 0 && was && !fall[i] && f[i] === ICE && S.q[i] & 1 && free(i + DX[S.q[i]]) && !S.snakes.some(s => at(s.x, s.y) === i + DX[S.q[i]])) { put(i, i + DX[S.q[i]], S.q[i], DI); continue; } // đá trượt trên băng
+    if (c === GEM && to >= 0 && S.snakes.some(s => at(s.x, s.y) === to)) continue; // kim cương không đè được quái: chờ nó đi khỏi
     if (to < 0) { if (fall[i] === 1) ev(c === ROCK ? 'thud' : 'tick', i % w, i / w | 0); fall[i] = 0; continue; }
     if (!fall[i]) { fall[i] = 2; m[i] = S.len[i] = 3; S.q[i] = 9; continue; } // rung một chút rồi mới rơi
     put(i, to, d, DI); fall[to] = 1;
@@ -801,7 +802,7 @@ const SOUND = {
 
 /* ---- Ván chơi ---- */
 let S = null, goc = null, man = 0, mang = 5, mode = 'start', acc = 0, last = 0, khu = Math.min(2, (luu.mo - 1) / 5 | 0), dead = 0, cam = null, shake = 0, parts = [], say = '', sayT = 0;
-function start(k) { man = k; mang = 5; khu = k / 5 | 0; S = open(MAN[k].map, luu.bua && k > 2 || k > 4, luu.moc && k === 5 || k > 5); goc = copy(S); cam = null; parts = []; dead = 0; clear(); tell(MAN[k].goi + (k === 6 ? touch.matches ? ' Bấm nút xanh.' : ' Bấm phím E.' : ''), 3500); mode = 'play'; panel(); hud(); wake(); SOUND.vao(khu); }
+function start(k) { man = k; mang = 5; khu = k / 5 | 0; S = open(MAN[k].map, k > 2, luu.moc && k === 5 || k > 5); goc = copy(S); cam = null; parts = []; dead = 0; clear(); tell(MAN[k].goi + (k === 6 ? touch.matches ? ' Bấm nút xanh.' : ' Bấm phím E.' : ''), 3500); mode = 'play'; panel(); hud(); wake(); SOUND.vao(khu); }
 function again() { // mất một mạng, về điểm hồi sinh; hết mạng thì làm lại từ đầu màn
   if (mang <= 1) { mode = 'over'; dead = 0; panel(); return; }
   mang--; const t = S.t; S = copy(goc); S.hp = HP; S.t = goc.t; S.safe = 24; dead = 0; cam = null; parts = []; clear(); mode = 'play'; panel(); hud(); wake();
