@@ -4,7 +4,7 @@
 const KHO = 'sanh-1', CHO = 2500;
 const TRANG = ['/', '/casino/', '/sam/', '/poker/', '/bacay/', '/tala/', '/caro/', '/temple/', '/vanphong/', '/jewelblocks/', '/flappybird/', '/bxh.js', '/chat.js', '/manifest.webmanifest'];
 const TINH = ['/font/vt323-latin.woff2', '/font/vt323-vietnamese.woff2', '/font/vt323-latin-ext.woff2', '/icon-180.png', '/icon-192.png', '/icon-512.png',
-  '/anh/casino.webp', '/anh/sam.webp', '/anh/poker.webp', '/anh/bacay.webp', '/anh/tala.webp', '/anh/caro.webp', '/anh/temple.webp', '/anh/vanphong.webp', '/anh/jewelblocks.webp', '/anh/flappybird.webp'];
+  '/anh/casino.webp', '/anh/sam.webp', '/anh/poker.webp', '/anh/bacay.webp', '/anh/tala.webp', '/anh/caro.webp', '/anh/temple-2.webp', '/anh/vanphong.webp', '/anh/jewelblocks.webp', '/anh/flappybird.webp'];
 
 addEventListener('install', e => {
   skipWaiting();
