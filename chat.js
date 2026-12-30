@@ -12,13 +12,14 @@ window.Chat = ({ send, peers, onNew, top = '8px' }) => {
   /* ---- Khung chat ---- */
   const button = btn('Chat', () => toggle(box.hidden), 'chat-b'), badge = el('i'); badge.hidden = true; button.append(badge); button.setAttribute('aria-expanded', 'false');
   const box = el('section', 'chat'), head = el('div', 'chat-h'), title = el('b', '', 'Chat'), log = el('ol'), quick = el('div', 'chat-q'), form = el('form'), input = el('input'), pop = el('div', 'chat-pop');
+  const veil = el('div', 'chat-v'); veil.hidden = true; veil.onclick = () => toggle(false); // chạm ngoài khung là đóng, tấm che giữ cho cú chạm đó không bấm trúng nút phía sau
   box.hidden = pop.hidden = true; box.setAttribute('aria-label', 'Chat'); log.setAttribute('aria-live', 'polite'); pop.setAttribute('role', 'status'); box.style.top = pop.style.top = `max(${top}, env(safe-area-inset-top))`;
   input.maxLength = MAX; input.placeholder = 'Nhắn gì đó…'; input.setAttribute('aria-label', 'Tin nhắn'); input.autocomplete = 'off'; input.enterKeyHint = 'send';
-  head.append(title, btn('Đóng', () => toggle(false))); quick.append(...QUICK.map(t => btn(t, () => say(t)))); form.append(input, el('button', 'main', 'Gửi')); box.append(head, log, quick, form); document.body.append(box, pop);
+  head.append(title, btn('Đóng', () => toggle(false))); quick.append(...QUICK.map(t => btn(t, () => say(t)))); form.append(input, el('button', 'main', 'Gửi')); box.append(head, log, quick, form); document.body.append(veil, box, pop);
   form.onsubmit = e => { e.preventDefault(); if (say(input.value)) input.value = ''; };
   box.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') { toggle(false); button.focus(); } }; // gõ chữ không điều khiển trò
   function toggle(on) {
-    box.hidden = !on; button.setAttribute('aria-expanded', on); if (!on) return input.blur();
+    box.hidden = veil.hidden = !on; button.setAttribute('aria-expanded', on); if (!on) return input.blur();
     unread = 0; pop.hidden = true; draw(); if (matchMedia('(pointer:fine)').matches) input.focus(); // điện thoại thì đừng tự bật bàn phím
   }
   function draw() {
@@ -61,11 +62,12 @@ window.Chat = ({ send, peers, onNew, top = '8px' }) => {
     for (const m of list) { seen.add(m.id); if (m.state === 'wait') m.state = 'fail'; } draw();
   }
   function clear() { list = []; out = []; seen = new Set(); unread = 0; pop.hidden = true; save(); draw(); }
-  function close() { room = ''; list = []; out = []; seen = new Set(); unread = 0; pop.hidden = box.hidden = true; button.setAttribute('aria-expanded', 'false'); draw(); }
+  function close() { room = ''; list = []; out = []; seen = new Set(); unread = 0; pop.hidden = box.hidden = veil.hidden = true; button.setAttribute('aria-expanded', 'false'); draw(); }
   const turn = on => { const t = on ? 'Đến lượt bạn!' : 'Chat'; if (title.textContent !== t) title.textContent = t; title.className = on ? 'on' : ''; };
 
   if (!document.getElementById('chat-css')) {
     const css = el('style'); css.id = 'chat-css'; css.textContent = `.chat-b{position:relative}.chat-b i{position:absolute;top:-10px;right:-8px;min-width:26px;padding:1px 5px;background:#c8232c;color:#fff;border:2px solid var(--ink);font-style:normal;font-size:19px;line-height:1.1;text-align:center}
+.chat-v{position:fixed;inset:0;z-index:18;background:#0002;cursor:pointer;touch-action:none}
 .chat{position:fixed;z-index:20;left:8px;width:min(400px,calc(100% - 16px));height:min(46vh,380px);display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--paper);color:var(--ink);border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-size:22px;text-align:left}
 .chat button{min-height:44px}.chat-h{display:flex;justify-content:space-between;align-items:center}.chat-h b{font-size:27px;font-weight:400;line-height:1;padding:4px 8px 4px 0}.chat-h b.on{background:#ffc83d;padding:4px 8px}
 .chat ol{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;list-style:none;margin:0;padding:6px 4px;border-top:2px solid;border-bottom:2px solid;-webkit-user-select:text;user-select:text}

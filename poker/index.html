@@ -65,7 +65,7 @@ details{text-align:left;margin-top:16px}summary{cursor:pointer;padding:6px 0}det
 .hole{border:3px dashed #ffffff80;background:none}
 #mid{display:flex;flex-direction:column;align-items:center;gap:8px}#table{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
 .pile{display:flex;justify-content:center;max-width:100%;padding:0 26px 0 0}.pile .card{margin-right:-26px;flex:0 0 auto}
-.board{display:flex;gap:6px}.pot{background:var(--gold);border:3px solid var(--ink);padding:3px 12px}
+body>.coin{position:fixed;left:0;top:0;z-index:15;width:20px;height:20px;background:var(--gold);border:3px solid var(--ink);border-radius:5px;pointer-events:none}.board{display:flex;gap:6px}.pot{background:var(--gold);border:3px solid var(--ink);padding:3px 12px}
 .dl{background:var(--ink);color:#fff;padding:2px 7px;line-height:1}
 #status{margin:0;background:var(--ink);color:#fff;padding:4px 14px;font-size:25px;text-align:center}
 #ev{margin:0;min-height:1.15em;text-align:center;color:#fff}
@@ -242,7 +242,7 @@ function botPoker(G, i) {
 }
 let raising = false, raiseTo = 0, raiseK = -1;
 const UI = {
-  title: 'Poker Night', name: 'poker', reset() { raising = false; raiseK = -1; }, score: p => String(p.stack),
+  title: 'Poker Night', flip: { t: 1, s: 1, chip: ['raise', 'call'] }, name: 'poker', reset() { raising = false; raiseK = -1; }, score: p => String(p.stack),
   sub(p, i, end) { const me = i === V.me && !end ? `, lãi ${sg(p.score)}` : ''; return (p.fold ? 'Đã bỏ' : end ? p.name5 || 'Thắng' : (p.say || (p.bet ? 'Cược' : 'Trong ván')) + (p.bet ? ' ' + p.bet : '')) + me; },
   badge(p, i) { if (V.g.btn !== i) return null; const t = el('span', 'dl', 'D'); t.setAttribute('aria-label', 'Nút chia bài'); return t; },
   dim: p => p.fold, zone: (p, i, end, self) => end && !self && p.rest ? [cards(p.rest)] : [],
@@ -469,6 +469,40 @@ function leave(why = '', first = null) {
 }
 
 /* ---- Giao diện ---- */
+/* ---- Hoạt ảnh: ghi chỗ từng lá trước khi vẽ lại, vẽ xong thì cho lá bay từ chỗ cũ tới chỗ mới ---- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let shotRound = -1, shotV = -1; // -1: vừa mở trang, vào thẳng ván đang chơi thì không diễn lại
+const spot = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width } : null; };
+const zoneOf = e => e.closest('#hand') ? 'h' : e.closest('.seat') ? 's' + e.closest('.seat').dataset.i : 't';
+function snap() { const m = new Map(); if (!calm.matches && !$('game').hidden) for (const e of document.querySelectorAll('#game .card[data-c]')) { const t = e.turn?.playState === 'running' ? e.turn.currentTime : null, r = e.getBoundingClientRect(), p = t === null ? spot(e) : { x: r.left + r.width / 2, y: r.top + r.height / 2, w: e.offsetWidth, t, d: e.turn.effect.getTiming().delay }; if (p) m.set(zoneOf(e) + '/' + e.dataset.c, p); } return m; }
+function fly(e, from, to, ms, delay = 0, top = true) {
+  if (top) e.style.zIndex = 5;
+  const a = e.animate([{ translate: `${from.x - to.x}px ${from.y - to.y}px`, scale: String(from.w / to.w) }, { translate: '0px 0px', scale: '1' }], { duration: ms, delay, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }); a.onfinish = a.oncancel = () => { e.style.zIndex = ''; };
+}
+const turnUp = (e, delay) => e.turn = e.animate([{ rotate: 'y 90deg' }, { rotate: 'y 0deg' }], { duration: 240, delay, easing: 'ease-out', fill: 'backwards' });
+// flip.h, flip.t: lá mới trên tay hay trên bàn thì lật tại chỗ; flip.chip: những việc có ném điểm vào hũ
+function glide(old, flip = {}) {
+  const first = shotRound < 0, deal = shotRound !== V.round, news = shotV !== V.v; shotRound = V.round; shotV = V.v; if (calm.matches || first || document.hidden) return;
+  const seatAt = i => spot(document.querySelector(`.seat[data-i="${i}"]`)), mid = spot(document.querySelector('#piles .back')) || spot($('mid')); let n = 0;
+  const all = [...document.querySelectorAll('#game .card[data-c]')], table = new Set(all.filter(e => zoneOf(e) === 't').map(e => e.dataset.c));
+  for (const e of all) {
+    const c = e.dataset.c, z = zoneOf(e), to = spot(e), was = deal && z !== 't' ? null : old.get(z + '/' + c); if (!to) continue;
+    if (was && was.t !== undefined) { turnUp(e, was.d).currentTime = was.t; continue; } // vẽ lại giữa lúc đang lật thì lật tiếp
+    if (z[0] === 's') { const p = old.get('t/' + c); if (was) continue; if (p && !table.has(c)) fly(e, p, to, 320); else if (flip.s && V.phase === 'end') turnUp(e, 0); continue; }
+    if (was) { if (Math.hypot(was.x - to.x, was.y - to.y) > 3) fly(e, was, to, 180, 0, false); continue; }
+    const from = deal ? null : old.get((z === 't' ? 'h/' : 't/') + c), wait = n++;
+    if (from) fly(e, from, to, 320, wait * 25);
+    else if (flip[z] && c[0] !== 'b') turnUp(e, wait * 90);
+    else { const p = z === 't' ? seatAt(V.ev?.i) : mid; if (p) fly(e, { ...p, w: to.w * .55 }, to, 320, wait * (deal ? 45 : 25)); }
+  }
+  const k = V.ev?.k, pot = flip.chip && news && spot(document.querySelector('.pot')), at = pot && seatAt(V.ev.i); if (!at) return;
+  const win = k === 'win'; if (!win && !flip.chip.includes(k)) return;
+  for (let i = 0; i < (win ? 5 : 3); i++) {
+    const d = el('div', 'coin'), a = win ? pot : at, b = win ? at : pot; document.body.append(d);
+    const go = d.animate([{ transform: `translate(${a.x - 10}px,${a.y - 10}px)` }, { transform: `translate(${b.x - 10}px,${b.y - 10}px)` }], { duration: 380, delay: i * 60, easing: 'ease-in-out', fill: 'both' }); go.onfinish = go.oncancel = () => d.remove();
+  }
+}
+
 let heard = '', audio, sound = disk.get(ID + '-tieng') !== 0;
 const RANK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUIT = ['bích', 'chuồn', 'rô', 'cơ'];
 const PIP = ['M5 0C6 2 9.6 3.800 9.600 6.200a2.100 2.100 0 0 1-3.700 1.200L7 10H3l1.100-2.600A2.100 2.100 0 0 1 .4 6.200C.4 3.800 4 2 5 0z', 'M5 0a2.300 2.300 0 0 1 2 3.500A2.300 2.300 0 1 1 5.900 7L7 10H3l1.100-3A2.300 2.300 0 1 1 3 3.500 2.300 2.300 0 0 1 5 0z', 'M5 0l4 5-4 5-4-5z', 'M1 1h3l1 1 1-1h3l1 1v3l-5 5-5-5V2z'];
@@ -487,7 +521,7 @@ function card(c, cls = '', tag = 'div') {
   const e = el(tag, `card ${Q(c) > 1 ? 'r' : ''} ${cls}`), s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   s.setAttribute('viewBox', '0 0 10 10'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', PIP[Q(c)]); s.append(p);
   const t = el('span', '', RANK[R(c)]); t.setAttribute('aria-hidden', 'true'); if (tag === 'button') { e.type = 'button'; e.setAttribute('aria-label', say(c)); } else { e.setAttribute('role', 'img'); e.setAttribute('aria-label', say(c)); }
-  e.append(t, s); return e;
+  e.dataset.c = c; e.append(t, s); return e;
 }
 const btn = (text, cls, fn, off = false) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; b.disabled = off; return b; };
 const who = i => V.players[i]?.name || 'Khách';
@@ -495,7 +529,7 @@ const back = (cls = '', tag = 'div') => { const e = el(tag, 'card back ' + cls);
 const sg = n => (n > 0 ? '+' : '') + n, you = i => i === V.me ? 'Bạn' : who(i);
 const cards = (cs, cls = '') => { const g = el('div', 'grp'); g.append(...cs.map(c => card(c, cls))); return g; };
 function seatBox(i) {
-  const p = V.players[i], self = i === V.me, box = el('div', 'seat'), nm = el('div', 'nm'), zone = el('div', 'zone'), time = el('div', 'time'), end = V.phase === 'end';
+  const p = V.players[i], self = i === V.me, box = el('div', 'seat'), nm = el('div', 'nm'), zone = el('div', 'zone'), time = el('div', 'time'), end = V.phase === 'end'; box.dataset.i = i;
   if (V.phase === 'play' && V.todo.includes(i)) { box.classList.add('on'); time.append(el('i')); } if (!p.on) box.classList.add('off'); if (end && p.d > 0) box.classList.add('won');
   const badge = UI.badge?.(p, i); if (badge) nm.append(badge); if (p.in && UI.dim?.(p)) box.classList.add('dim');
   nm.append(el('b', '', p.name), el('span', '', UI.score ? UI.score(p) : sg(p.score)));
@@ -503,10 +537,11 @@ function seatBox(i) {
   if (p.in) zone.append(...UI.zone(p, i, end, self).filter(Boolean)); box.append(nm, el('div', 'sub', sub), time); if (zone.childNodes.length) box.append(zone); return box;
 }
 function draw() {
-  const playing = !!role && !!V && V.phase !== 'room';
+  const playing = !!role && !!V && V.phase !== 'room', old = snap();
   $('menu').hidden = playing; $('game').hidden = !playing;
   if (chat) { const b = chat.button, home = playing ? $('side') : $('exit').parentNode; b.hidden = !V?.players.some((p, i) => i !== V.me && !p.bot && !p.gone); if (b.parentNode !== home) home.prepend(b); }
   if (!playing) {
+    shotRound = role && V ? V.round : -1;
     document.title = UI.title; $('start').hidden = !!role; $('room').hidden = !role;
     const o = role ? null : unfinished(); $('resume').hidden = !o; if (o) $('resume').textContent = 'Vào lại bàn ' + o.code;
     const inv = !role && invite; $('go').hidden = $('other').hidden = !inv; $('create').hidden = $('join').hidden = !!inv; $('intro').textContent = inv ? 'Bạn được mời vào bàn ' + invite + '. Nhập tên rồi bấm Vào chơi.' : INTRO;
@@ -533,7 +568,7 @@ function draw() {
     }
     heard = now;
   }
-  clock();
+  glide(old, UI.flip); clock();
 }
 function clock() { const x = `scaleX(${Math.max(0, Math.min(1, (ends - Date.now()) / span))})`; for (const t of document.querySelectorAll('.time i')) t.style.transform = x; }
 setInterval(clock, 250);
