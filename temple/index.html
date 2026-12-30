@@ -206,7 +206,7 @@ function chase(S, s) { // thấy người trong 7 ô thì tìm hướng lại g�
 const where = (e, a = 0) => { const k = e.mv ? Math.max(0, e.t - a) / e.len * (e.span || 1) : 0; return { x: e.x - DX[e.d] * k, y: e.y - DY[e.d] * k }; };
 /* ---- Các màn: vẽ bằng chữ, ý nghĩa từng chữ ghi ở đầu phần luật ---- */
 const MAN = [
-{ ten: 'Cổng đền', goi: 'Đá nằm yên trên đầu thì đỡ được, nhưng đừng đứng dưới hòn đá đang rơi.', map: `
+{ ten: 'Cổng đền', goi: 'Coi chừng đá rơi trúng đầu!', map: `
 ########################
 #@  ..*.#...*....#..O..#
 # ....O.#..O.....#..*..#
@@ -224,7 +224,7 @@ const MAN = [
 ##?##*..*#....O.......E#
 #.R.####################
 ########################` },
-{ ten: 'Phiến đá nặng', goi: 'Đẩy đá lên bàn đạp để giữ cổng mở.', map: `
+{ ten: 'Phiến đá nặng', goi: 'Đẩy đá đè lên bàn đạp để mở cổng.', map: `
 ##########################
 #@   ..*#..O....#*..O...*#
 #.O..*#....*..#.#...*....#
@@ -241,7 +241,7 @@ const MAN = [
 #*....*.#..#R?....########
 ##########......*......BE#
 ##########################` },
-{ ten: 'Hang rắn', goi: 'Thả đá trúng rắn là hạ được. Có búa thì đập được tường nứt.', map: `
+{ ten: 'Hang rắn', goi: 'Thả đá đè rắn. Kiếm búa mà đập tường nứt.', map: `
 ##########################
 #@ ..O..#*..  S    ..*#*.#
 #...*...#.O.######.O..#..#
@@ -258,7 +258,7 @@ const MAN = [
 #H.#*.*#   *##.*#O..%.*..#
 ####..O# .#.R?..#..*#..OE#
 ##########################` },
-{ ten: 'Hành lang chông', goi: 'Chờ chông thụt xuống rồi hãy chạy qua.', map: `
+{ ten: 'Hành lang chông', goi: 'Đợi chông thụt rồi chạy!', map: `
 ############################
 #@  .*.#..*..O..#*..   S  *#
 #..O...X..O.*...#..O######.#
@@ -276,7 +276,7 @@ const MAN = [
 #C#.O.%..#..O.#*...# .*#...#
 ###.R.%.*#*...#..*.#  .X..E#
 ############################` },
-{ ten: 'Mẹ rắn', goi: 'Đứng phía trên, canh lúc mẹ rắn bò qua rồi đẩy đá xuống. Trúng ba lần là hạ.', map: `
+{ ten: 'Rắn chúa', goi: 'Rắn chúa! Thả đá trúng 3 phát là xong.', map: `
 ##########################
 #@ ..*...O..*#..O...*..O.#
 #..O.*..#....#*...O....*.#
@@ -294,7 +294,7 @@ const MAN = [
 ############Q#############
 #E...*.C.*....############
 ##########################` },
-{ ten: 'Cửa hang lửa', goi: 'Đẩy đá xuống dung nham để lấp lối đi.', map: `
+{ ten: 'Cửa hang lửa', goi: 'Đẩy đá xuống dung nham mà đi qua.', map: `
 ##########################
 #@    . O#... . #.. ... *#
 #*.. ..O.#......O ..OO...#
@@ -311,7 +311,7 @@ const MAN = [
 #.**...X...#O...O.#. R O #
 #E .. .......O.* ##* ..O.#
 ##########################` },
-{ ten: 'Cầu đá nóng', goi: 'Móc kéo nhích được đá lại gần, móc vào vòng thì bay qua dung nham.', map: `
+{ ten: 'Cầu đá nóng', goi: 'Móc đá lại gần, móc vòng sắt để bay qua.', map: `
 ##########################
 #@  .O...#.  .* .#.O.*.O.#
 #*O.**...# .  *...*...O..#
@@ -328,7 +328,7 @@ const MAN = [
 #E   X .O  ..O.. .#.....O#
 #* . ..*   ...... D* C.*.#
 ##########################` },
-{ ten: 'Vòi lửa', goi: 'Vòi lửa tắt rồi hãy chạy qua. Móc trúng quái thì nó đứng yên một lúc.', map: `
+{ ten: 'Vòi lửa', goi: 'Canh lửa tắt rồi chạy!', map: `
 ############################
 #@    ..X. *.. #O O....*  *#
 # .... .#......X. O.O. .  .#
@@ -345,7 +345,7 @@ const MAN = [
 ##.########X#######X####.. #
 #........O.. *.OOXO.......E#
 ############################` },
-{ ten: 'Kho báu trong lửa', goi: 'Kéo được cả đá ở bên kia dung nham.', map: `
+{ ten: 'Kho báu trong lửa', goi: 'Đá bên kia dung nham cũng móc được.', map: `
 ############################
 #@ ....  .# O.O. *..O...*..#
 # ..   .. #*...O...  .. ..*#
@@ -362,7 +362,7 @@ const MAN = [
 #.O.XO ...*. #*......O. .. #
 #* O....OE...X. .O... ....*#
 ############################` },
-{ ten: 'Quỷ lửa', goi: 'Mỗi lần trúng đá, quỷ lửa chạy nhanh hơn.', map: `
+{ ten: 'Quỷ lửa', goi: 'Quỷ lửa! Càng trúng đòn càng chạy nhanh.', map: `
 ##########################
 #@  O. O.#*...**X....  .*#
 #...OO.O #*O. ..#. .*... #
@@ -380,7 +380,7 @@ const MAN = [
 ############Q#############
 #E...*.C.*....############
 ##########################` },
-{ ten: 'Cửa hầm băng', goi: 'Trên băng thì trượt tới khi có gì chặn lại.', map: `
+{ ten: 'Cửa hầm băng', goi: 'Băng trơn, coi chừng trượt!', map: `
 ##########################
 #@  O ...#..*. O.O. OO...#
 #....* ..#.ON.. O........#
@@ -396,7 +396,7 @@ const MAN = [
 #_________*____________#_#
 #E_#_____*#_*____#____*__#
 ##########################` },
-{ ten: 'Sói tuyết', goi: 'Sói thấy là đuổi. Thả đá, dùng búa hoặc móc cho nó đứng lại.', map: `
+{ ten: 'Sói tuyết', goi: 'Có sói! Móc trúng là nó choáng.', map: `
 ############################
 #@   .. ...#.*...  .*.O.O..#
 #*.* ...O..O. ....M........#
@@ -413,7 +413,7 @@ const MAN = [
 #.* * O .. . #. O.*...  ...#
 #..*.C.... ..X...O.O.... .E#
 ############################` },
-{ ten: 'Đá trượt', goi: 'Đẩy một cái, đá trượt hết đường băng.', map: `
+{ ten: 'Đá trượt', goi: 'Đẩy một phát, đá trượt hết băng.', map: `
 ##########################
 #@  . ...###  *.*  .O...*#
 #  O.. O ###O.. .O*M. *  #
@@ -430,7 +430,7 @@ const MAN = [
 #... .. ..... *.....*..  #
 #E.....X  *  . ....O .O.*#
 ##########################` },
-{ ten: 'Mê cung băng', goi: 'Nước băng lạnh cóng, rơi xuống là mất mạng.', map: `
+{ ten: 'Mê cung băng', goi: 'Rơi xuống nước là chết cóng.', map: `
 ############################
 #@ *.....#_____________#OO #
 #..   ...______#_______...O#
@@ -447,7 +447,7 @@ const MAN = [
 #####O......*!  #O.O...  .E#
 #.R.%.*O. O____2#. .OO.. ..#
 ############################` },
-{ ten: 'Chúa băng', goi: 'Chúa băng bám theo bạn. Dụ nó chạy qua giếng rồi thả đá.', map: `
+{ ten: 'Chúa băng', goi: 'Chúa băng! Dụ nó tới rồi thả đá.', map: `
 ##########################
 #@  .*...#______________*#
 #*.. .*. ______#_______  #
@@ -801,7 +801,7 @@ const SOUND = {
 
 /* ---- Ván chơi ---- */
 let S = null, goc = null, man = 0, mang = 5, mode = 'start', acc = 0, last = 0, khu = Math.min(2, (luu.mo - 1) / 5 | 0), dead = 0, cam = null, shake = 0, parts = [], say = '', sayT = 0;
-function start(k) { man = k; mang = 5; khu = k / 5 | 0; S = open(MAN[k].map, luu.bua && k > 2 || k > 4, luu.moc && k === 5 || k > 5); goc = copy(S); cam = null; parts = []; dead = 0; clear(); tell(MAN[k].goi + (k === 6 ? touch.matches ? ' Bấm nút móc màu xanh.' : ' Phím E để phóng móc.' : ''), 6500); mode = 'play'; panel(); hud(); wake(); SOUND.vao(khu); }
+function start(k) { man = k; mang = 5; khu = k / 5 | 0; S = open(MAN[k].map, luu.bua && k > 2 || k > 4, luu.moc && k === 5 || k > 5); goc = copy(S); cam = null; parts = []; dead = 0; clear(); tell(MAN[k].goi + (k === 6 ? touch.matches ? ' Bấm nút xanh.' : ' Bấm phím E.' : ''), 3500); mode = 'play'; panel(); hud(); wake(); SOUND.vao(khu); }
 function again() { // mất một mạng, về điểm hồi sinh; hết mạng thì làm lại từ đầu màn
   if (mang <= 1) { mode = 'over'; dead = 0; panel(); return; }
   mang--; const t = S.t; S = copy(goc); S.hp = HP; S.t = goc.t; S.safe = 24; dead = 0; cam = null; parts = []; clear(); mode = 'play'; panel(); hud(); wake();
@@ -813,15 +813,15 @@ function react(e) {
   if (!['thud', 'tick', 'gate', 'smash'].includes(e.k) || near(e.x, e.y)) SOUND[e.k]?.();
   if (e.k === 'leaf') puff(e.x, e.y, [['#8ce04a', '#1f7a22'], ['#b08a78', '#54383a'], ['#ffffff', '#a8cce8']][khu], 6, 2);
   if (e.k === 'sink' || e.k === 'burn') puff(e.x, e.y, khu === 1 ? ['#ffb52e', '#e8481c', '#fff0a0'] : ['#d8f2ff', '#4aa8e8'], 18, 3); if (e.k === 'stun') puff(e.x, e.y, ['#fff0a0'], 8, 2);
-  if (e.k === 'moc') { luu.moc = true; set(KHO, luu); tell(touch.matches ? 'Có móc kéo! Quay mặt về phía hòn đá hoặc vòng sắt rồi bấm nút móc.' : 'Có móc kéo! Quay mặt về phía hòn đá hoặc vòng sắt rồi bấm phím E.', 6500); }
-  if (e.k === 'laban') { luu.laban = true; set(KHO, luu); tell('Có la bàn! Mũi tên ở thanh trên chỉ chỗ viên đỏ, nhặt rồi thì chỉ cửa ra.', 6500); }
-  if (e.k === 'gem') puff(e.x, e.y, ['#ecc9ff', '#c26bff'], 7, 2.5); if (e.k === 'red') { puff(e.x, e.y, ['#ffd0c8', '#ff5a4a'], 16, 3.5); tell('Tìm được kim cương đỏ!'); }
+  if (e.k === 'moc') { luu.moc = true; set(KHO, luu); tell(touch.matches ? 'Có móc! Nhìn về phía hòn đá rồi bấm nút xanh.' : 'Có móc! Nhìn về phía hòn đá rồi bấm phím E.', 6500); }
+  if (e.k === 'laban') { luu.laban = true; set(KHO, luu); tell('Có la bàn! Đi theo mũi tên đỏ ở trên.', 6500); }
+  if (e.k === 'gem') puff(e.x, e.y, ['#ecc9ff', '#c26bff'], 7, 2.5); if (e.k === 'red') { puff(e.x, e.y, ['#ffd0c8', '#ff5a4a'], 16, 3.5); tell('Kim cương đỏ!'); }
   if (e.k === 'thud') { puff(e.x, e.y + .4, ['#a99f90', '#837a70'], 5, 1.4, .4); if (near(e.x, e.y)) shake = Math.max(shake, 1.2); }
   if (e.k === 'crack' || e.k === 'smash') { puff(e.x, e.y, ['#8a7350', '#b89c6c', '#4d3f2c'], 14, 3); shake = 2; }
-  if (e.k === 'snake') puff(e.x, e.y, ['#5fbf3c', '#c9e87a'], 14, 3); if (e.k === 'bosshit' || e.k === 'boss') { puff(e.x, e.y, ['#e8792e', '#ffd98a'], 24, 4); shake = 4; } if (e.k === 'boss') tell(['Hạ được mẹ rắn', 'Hạ được quỷ lửa', 'Hạ được chúa băng'][khu] + ', cổng mở rồi!', 3500);
-  if (e.k === 'chest') { puff(e.x, e.y, ['#ecc9ff', '#c26bff', '#ffc83d'], 18, 3.5); tell('Được ' + CHUONG + ' viên kim cương'); } if (e.k === 'key') tell('Có chìa khoá'); if (e.k === 'secret') tell('Lối đi bí mật!'); if (e.k === 'pot') tell('Đầy máu');
-  if (e.k === 'save') { puff(e.x, e.y, ['#ffc83d', '#e8792e'], 12, 2.5); tell('Đã lưu điểm hồi sinh'); }
-  if (e.k === 'bua') { luu.bua = true; set(KHO, luu); tell(touch.matches ? 'Có búa rồi! Bấm nút búa để đập tường nứt và rắn.' : 'Có búa rồi! Bấm phím cách để đập tường nứt và rắn.', 5000); }
+  if (e.k === 'snake') puff(e.x, e.y, ['#5fbf3c', '#c9e87a'], 14, 3); if (e.k === 'bosshit' || e.k === 'boss') { puff(e.x, e.y, ['#e8792e', '#ffd98a'], 24, 4); shake = 4; } if (e.k === 'boss') tell('Hạ ' + ['rắn chúa', 'quỷ lửa', 'chúa băng'][khu] + '! Cổng mở rồi.', 3500);
+  if (e.k === 'chest') { puff(e.x, e.y, ['#ecc9ff', '#c26bff', '#ffc83d'], 18, 3.5); tell('+' + CHUONG + ' kim cương'); } if (e.k === 'key') tell('Có chìa rồi!'); if (e.k === 'secret') tell('Lối bí mật!'); if (e.k === 'pot') tell('Đầy máu!');
+  if (e.k === 'save') { puff(e.x, e.y, ['#ffc83d', '#e8792e'], 12, 2.5); tell('Đã lưu!'); }
+  if (e.k === 'bua') { luu.bua = true; set(KHO, luu); tell(touch.matches ? 'Có búa! Bấm nút vàng để đập.' : 'Có búa! Bấm phím cách để đập.', 5000); }
   if (e.k === 'hurt' || e.k === 'crush') { shake = e.k === 'crush' ? 5 : 3; navigator.vibrate?.(e.k === 'crush' ? 120 : 40); }
   if (e.k === 'crush') puff(e.x, e.y, ['#d8402f', '#f2dfae', '#a99f90'], 18, 3.5);
 }
@@ -870,7 +870,7 @@ const btn = (text, cls, fn) => { const b = el('button', cls, text); b.type = 'bu
 function levels() {
   const ol = el('ol'); ol.id = 'levels';
   MAN.forEach((m, i) => { if ((i / 5 | 0) !== khu) return; const li = el('li'), r = luu.man[i], khoa = i >= luu.mo || gom() < (CAN[i] || 0), b = btn('', '', () => start(i)), t = el('span', '', `${i + 1}. ${m.ten}`), co = m.map.join('').includes('R');
-    const s = el('small', '', i >= luu.mo ? 'Chưa mở' : khoa ? `Cần ${CAN[i]} kim cương, đang có ${gom()}` : r ? `${r.d}/${TONG[i]} kim cương` + (co ? r.red ? ', có viên đỏ' : ', còn viên đỏ' : '') : `${TONG[i]} kim cương`);
+    const s = el('small', '', i >= luu.mo ? 'Chưa mở' : khoa ? `Cần ${CAN[i]} kim cương, mới có ${gom()}` : r ? `${r.d}/${TONG[i]} kim cương` + (co ? r.red ? ', có viên đỏ' : ', còn viên đỏ' : '') : `${TONG[i]} kim cương`);
     b.disabled = khoa; if (r && r.d === TONG[i] && (!co || r.red)) b.classList.add('full'); b.append(t, s); li.append(b); ol.append(li); });
   const tab = el('div', 'tabs'); TEN.forEach((t, i) => { const b = btn(t, i === khu ? 'on' : '', () => { khu = i; panel(); wake(); }); b.setAttribute('aria-pressed', i === khu); tab.append(b); });
   return [tab, ol];
@@ -880,11 +880,11 @@ function panel() {
   const P = $('panel'), row = (...b) => { const d = el('div', 'row'); d.append(...b); return d; }, home = el('a', '', 'Về sảnh'); home.href = '/'; home.id = 'home';
   P.hidden = mode === 'play'; $('pause').hidden = mode !== 'play'; $('hud').hidden = mode === 'start'; if (mode !== 'play') $('say').hidden = true; hud(); if (mode === 'play') return;
   const h = t => el('h1', '', t), p = t => el('p', '', t), map = () => { mode = 'start';  S = null; panel(); wake(); };
-  if (mode === 'start') P.replaceChildren(h('Temple Rush'), p(luu.mo > 1 ? `Đã gom ${gom()} kim cương.` : (touch.matches ? luu.vuot ? 'Vuốt rồi giữ để đi.' : 'Giữ mũi tên để đi.' : 'Đi bằng phím mũi tên.') + ' Gom kim cương, né đá rơi, tìm cửa ra.'), ...levels(), row(...options()), home);
-  if (mode === 'pause') P.replaceChildren(h('Tạm dừng'), p('Bị kẹt thì về điểm hồi sinh, mất một mạng.'), row(btn('Chơi tiếp', 'main', toggle), btn('Về điểm hồi sinh', '', again), btn('Chơi lại màn', '', () => start(man)), btn('Chọn màn', '', map)), row(...options()));
-  if (mode === 'over') P.replaceChildren(h('Hết mạng'), p('Màn này phải đi lại từ đầu.'), row(btn('Chơi lại', 'main', () => start(man)), btn('Chọn màn', '', map)));
+  if (mode === 'start') P.replaceChildren(h('Temple Rush'), p(luu.mo > 1 ? `${gom()} kim cương` : (touch.matches ? luu.vuot ? 'Vuốt rồi giữ để đi.' : 'Giữ mũi tên để đi.' : 'Đi bằng phím mũi tên.')), ...levels(), row(...options()), home);
+  if (mode === 'pause') P.replaceChildren(h('Tạm dừng'), p(`Còn ${mang} mạng`), row(btn('Chơi tiếp', 'main', toggle), btn('Kẹt rồi, bỏ 1 mạng', '', again), btn('Chơi lại màn', '', () => start(man)), btn('Chọn màn', '', map)), row(...options()));
+  if (mode === 'over') P.replaceChildren(h('Hết mạng'), p('Chơi lại từ đầu màn nhé.'), row(btn('Chơi lại', 'main', () => start(man)), btn('Chọn màn', '', map)));
   if (mode === 'won') { const nx = man + 1, thieu = nx < MAN.length && gom() < (CAN[nx] || 0), co = MAN[man].map.join('').includes('R');
-    P.replaceChildren(h(nx === MAN.length ? 'Phá đảo!' : man % 5 === 4 ? 'Qua khu ' + TEN[khu] + '!' : 'Qua màn!'), p(`Kim cương ${S.d}/${S.total}${co ? S.red ? ', có viên đỏ' : ', còn một viên đỏ giấu đâu đó' : ''}.` + (thieu ? ` Màn sau cần ${CAN[nx]} viên, bạn có ${gom()}. Quay lại nhặt nốt nhé.` : '')), row(...(nx < MAN.length && !thieu ? [btn('Màn sau', 'main', () => start(nx))] : []), btn('Chơi lại màn', '', () => start(man)), btn('Chọn màn', '', map))); }
+    P.replaceChildren(h(nx === MAN.length ? 'Phá đảo!' : man % 5 === 4 ? 'Qua khu ' + TEN[khu] + '!' : 'Qua màn!'), p(`Kim cương ${S.d}/${S.total}${co ? S.red ? ', có viên đỏ' : ', còn sót viên đỏ' : ''}.` + (thieu ? ` Màn sau cần ${CAN[nx]} viên, mới có ${gom()}.` : '')), row(...(nx < MAN.length && !thieu ? [btn('Màn sau', 'main', () => start(nx))] : []), btn('Chơi lại màn', '', () => start(man)), btn('Chọn màn', '', map))); }
   P.scrollTop = 0; if (!touch.matches) P.querySelector('.main, #levels button:not(:disabled)')?.focus({ preventScroll: true });
 }
 function toggle() { if (mode === 'play' && !dead) mode = 'pause'; else if (mode === 'pause') mode = 'play'; else return; clear(); panel(); wake(); }

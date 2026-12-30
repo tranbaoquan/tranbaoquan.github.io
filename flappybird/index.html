@@ -46,7 +46,7 @@ dt{font-size:20px}dd{margin:0;font-size:52px;line-height:1}
 <button id="pause" aria-label="Tạm dừng" hidden><svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path id="icon" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
 <section id="panel" class="start" aria-live="polite">
   <h1 id="title">Flappy Bird</h1>
-  <p id="msg">Chạm, bấm chuột hoặc nhấn Space để vỗ cánh.</p>
+  <p id="msg">Chạm hoặc bấm Space để bay.</p>
   <dl id="res" hidden><div><dt>Điểm</dt><dd id="now">0</dd></div><div><dt>Kỷ lục</dt><dd id="best">0</dd></div></dl>
   <div class="row"><button id="go">Bay thôi</button><button id="sound" aria-pressed="true" hidden>Tiếng: bật</button></div>
   <div id="bxh"></div>
@@ -250,12 +250,12 @@ function draw() {
 
 /* ---- Giao diện ---- */
 function verdict(n) {
-  if (S.record && n > 0) return 'Kỷ lục mới! Giỏi quá!';
+  if (S.record && n > 0) return 'Kỷ lục mới!';
   if (n >= 40) return 'Huy chương bạch kim!';
   if (n >= 30) return 'Huy chương vàng!';
   if (n >= 20) return 'Huy chương bạc!';
   if (n >= 10) return 'Huy chương đồng!';
-  return n ? 'Đủ 10 điểm là có huy chương đồng.' : 'Ống đầu tiên bao giờ cũng khó nhất.';
+  return n ? '10 điểm là có huy chương đồng.' : 'Tèo sớm thế!';
 }
 function ui() {
   const m = S.mode; dirty = true;
@@ -270,7 +270,7 @@ function ui() {
   $('res').hidden = m !== 'dead';
   $('now').textContent = S.score; $('best').textContent = S.best;
   if (m === 'dead') { $('title').textContent = 'Game over'; $('msg').textContent = verdict(S.score); $('go').textContent = 'Bay lại'; }
-  if (m === 'pause') { $('title').textContent = 'Tạm dừng'; $('msg').textContent = 'Chạm hoặc nhấn Space để bay tiếp.'; $('go').textContent = 'Bay tiếp'; }
+  if (m === 'pause') { $('title').textContent = 'Tạm dừng'; $('msg').textContent = 'Chạm hoặc bấm Space để bay tiếp.'; $('go').textContent = 'Bay tiếp'; }
   $('sound').textContent = sound ? 'Tiếng: bật' : 'Tiếng: tắt';
   $('sound').setAttribute('aria-pressed', sound);
   window.BXH?.panel($('bxh'), 'flappy', m, S.score);

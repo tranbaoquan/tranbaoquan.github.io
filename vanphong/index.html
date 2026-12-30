@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Office Survivor</title>
-<meta name="description" content="Game sinh tồn vô tận: chạy khỏi bug, email, deadline và Sếp. Chơi trên điện thoại và máy tính.">
+<meta name="description" content="Né bug, né deadline, né Sếp. Sống được bao lâu thì sống.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#cdb98f">
@@ -54,7 +54,7 @@ dt{font-size:20px}dd{margin:0;font-size:42px;line-height:1}
 <button id="pause" aria-label="Tạm dừng" hidden><svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path id="icon" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
 <section id="panel" class="start" aria-live="polite">
   <h1 id="title">Office Survivor</h1>
-  <p id="msg">Đặt ngón cái ở nửa dưới màn hình, kéo hướng nào đi hướng đó. Máy tính dùng WASD hoặc phím mũi tên. Vũ khí tự bắn. Nhặt xu KPI để lên cấp.</p>
+  <p id="msg">Kéo ngón tay (hoặc phím mũi tên) để chạy. Súng tự bắn. Nhặt xu KPI để lên cấp.</p>
   <dl id="res" hidden><div><dt>Trụ được</dt><dd id="rt"></dd></div><div><dt>Hạ gục</dt><dd id="rk"></dd></div><div><dt>Kỷ lục</dt><dd id="rb"></dd></div></dl>
   <div id="cards"></div>
   <div class="row"><button id="go">Vào ca</button><button id="sound" hidden></button></div>
@@ -146,18 +146,18 @@ ICON.tra = sprite(['kkkkkkk', 'kowwook', 'kowoook', 'koooook', ' koook ', ' kooo
 
 /* ---- Nâng cấp ---- */
 const UP = {
-  phim: ['Bàn phím cơ', 7, 'Bắn phím vào quái gần nhất', 'Thêm một phím mỗi lượt, đau hơn'],
-  chuot: ['Chuột xoay', 6, 'Hai con chuột bay vòng quanh người', 'Thêm một con chuột, vòng rộng hơn'],
-  cafe: ['Cà phê nóng', 6, 'Hắt cà phê ra sàn, quái giẫm vào là bỏng', 'Vũng to hơn, bỏng hơn'],
-  undo: ['Ctrl+Z', 6, 'Sóng đẩy lùi mọi thứ quanh mình', 'Sóng rộng hơn, dồn dập hơn'],
-  giay: ['Máy bay giấy', 6, 'Phi xuyên qua cả hàng quái', 'Thêm một máy bay, đau hơn'],
-  chay: ['Giày chạy KPI', 5, 'Chạy nhanh hơn 9%'],
-  com: ['Cơm trưa đầy đủ', 6, 'Thêm 25 máu tối đa và hồi 25 máu'],
+  phim: ['Bàn phím cơ', 7, 'Bắn phím vào con gần nhất', 'Thêm 1 phím, đau hơn'],
+  chuot: ['Chuột xoay', 6, '2 con chuột bay quanh người', 'Thêm 1 chuột, vòng rộng hơn'],
+  cafe: ['Cà phê nóng', 6, 'Đổ cà phê ra sàn, giẫm vào là bỏng', 'Vũng to hơn, bỏng hơn'],
+  undo: ['Ctrl+Z', 6, 'Đẩy văng mọi thứ quanh người', 'Rộng hơn, nhanh hơn'],
+  giay: ['Máy bay giấy', 6, 'Phi xuyên cả hàng', 'Thêm 1 máy bay, đau hơn'],
+  chay: ['Giày chạy KPI', 5, 'Chạy nhanh +9%'],
+  com: ['Cơm trưa đầy đủ', 6, '+25 máu'],
   nam: ['Nam châm hút xu', 4, 'Hút xu KPI từ xa hơn'],
-  ca: ['Tăng ca', 6, 'Mọi vũ khí ra đòn nhanh hơn 8%'],
-  luong: ['Lương tháng 13', 6, 'Sát thương thêm 15%'],
+  ca: ['Tăng ca', 6, 'Bắn nhanh +8%'],
+  luong: ['Lương tháng 13', 6, 'Sát thương +15%'],
 };
-const SPARE = { thuong: ['Thưởng nóng', Infinity, 'Sát thương thêm 10%, không giới hạn'], tra: ['Trà đá vỉa hè', Infinity, 'Hồi 50 máu'] };
+const SPARE = { thuong: ['Thưởng nóng', Infinity, 'Sát thương +10%'], tra: ['Trà đá vỉa hè', Infinity, 'Hồi 50 máu'] };
 const lv = k => S.lv[k] || 0;
 const power = () => 1 + lv('luong') * .15 + lv('thuong') * .1;
 const haste = () => .92 ** lv('ca');
@@ -505,13 +505,13 @@ function draw() {
 const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 function verdict(t) {
   if (S.record) return 'Kỷ lục mới! Nhân viên của năm.';
-  if (t > 600) return 'Trụ thế này thì xứng đáng lên trưởng phòng.';
-  if (t > 360) return 'Cày như trâu. Về nghỉ đi thôi.';
-  if (t > 120) return 'Gặp Sếp rồi mà vẫn chưa tăng lương.';
-  return 'Chưa kịp gặp Sếp đã gục.';
+  if (t > 600) return 'Lên trưởng phòng được rồi đấy.';
+  if (t > 360) return 'Cày như trâu!';
+  if (t > 120) return 'Gặp Sếp rồi mà chưa được tăng lương.';
+  return 'Chưa gặp Sếp đã gục.';
 }
 const TEXT = {
-  pause: ['Giải lao', 'Đi pha cốc cà phê đi, việc vẫn còn đó.', 'Làm tiếp'],
+  pause: ['Giải lao', 'Làm cốc cà phê đã.', 'Làm tiếp'],
   level: ['Lên cấp!', 'Chọn một món:', ''],
   dead: ['Kiệt sức', '', 'Vào ca mới'],
 };

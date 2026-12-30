@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Caro Duel</title>
-<meta name="description" content="Caro 2 người, mỗi người một máy. Tạo phòng, gửi link là chơi, không cần đăng nhập.">
+<meta name="description" content="Caro 2 người, bàn không giới hạn. Gửi link là chơi.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23fffdf4' d='M0 0h8v8H0z'/%3E%3Cpath stroke='%231f4fc4' stroke-width='1.6' d='M1.5 1.5l5 5M6.5 1.5l-5 5'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#fffdf4">
@@ -68,7 +68,7 @@ svg.X{stroke:var(--x)}svg.O{stroke:var(--o)}
 <main id="menu"><section class="card">
   <div id="start">
     <h1>Caro Duel</h1>
-    <p id="intro">Hai người, mỗi người một máy, bàn cờ không có mép. Ai được 5 quân liền hàng trước thì thắng.</p>
+    <p id="intro">Bàn không giới hạn, đủ 5 quân liền là thắng.</p>
     <button id="resume" hidden></button>
     <label id="who">Tên của bạn<input id="name" maxlength="12" placeholder="Ví dụ: Tí" autocomplete="nickname" spellcheck="false" enterkeyhint="done"></label>
     <button class="main" id="go" hidden>Vào chơi</button>
@@ -224,13 +224,13 @@ function hear(m) {
       alive(); return send({ t: 'state', S });
     }
     if (m.from !== foe) return;
-    if (m.t === 'bye') { const gone = foeName; foe = null; foeName = ''; met = up = false; S = fresh(S.v + 1); keep(); draw(); note((gone || 'Đối thủ') + ' đã rời phòng. Phòng vẫn mở, gửi link để mời lại.'); return; }
+    if (m.t === 'bye') { const gone = foeName; foe = null; foeName = ''; met = up = false; S = fresh(S.v + 1); keep(); draw(); note((gone || 'Đối thủ') + ' out rồi. Gửi link rủ lại đi.'); return; }
     alive(); lock(m);
     if (m.t === 'ping') send({ t: 'pong', v: S.v }); else if (m.t === 'c') talk(m); else act('g', m);
   } else {
     if (m.to !== token) return;
-    if (m.t === 'full') { const c = code; quit(); invite = c; draw(); return note('Phòng này đang đủ 2 người. Bấm Vào chơi để thử lại.'); }
-    if (m.t === 'bye') return quit('Chủ phòng đã đóng phòng.');
+    if (m.t === 'full') { const c = code; quit(); invite = c; draw(); return note('Phòng đủ 2 người rồi.'); }
+    if (m.t === 'bye') return quit('Chủ phòng nghỉ rồi.');
     foe = m.from; meet(m); lock(m);
     if (m.t === 'state' && okState(m.S)) {
       if (met && m.S.v < S.v) return; // tin cũ đến muộn
@@ -253,7 +253,7 @@ function tick() { // giữ nhịp, phát hiện rớt mạng rồi tự nối l�
   if (up) since = now;
   if (role === 'g' && !up) post({ t: 'hello' }); else if (foe) send({ t: 'ping', v: S.v });
   if (pending && up) send(pending);
-  if (!met && now - since > 9000) note(!hubs.some(h => h.ready) ? 'Chưa ra được mạng, đang thử lại…' : role === 'g' ? 'Chưa thấy chủ phòng. Nhờ họ mở lại trang trò chơi, bạn cứ để yên màn này, thấy là tự vào.' : '');
+  if (!met && now - since > 9000) note(!hubs.some(h => h.ready) ? 'Mạng lỗi, đang thử lại…' : role === 'g' ? 'Chủ phòng chưa mở máy. Nhắn họ mở lại game nhé, đang chờ…' : '');
 }
 setInterval(tick, 3000);
 const wake = () => { if (!document.hidden) { hubs.forEach(h => h.retry()); tick(); light(); } };
@@ -408,10 +408,10 @@ function draw() {
   if (!playing) {
     $('start').hidden = !!role; $('wait').hidden = !role;
     const o = role ? null : unfinished(); $('resume').hidden = !o; if (o) $('resume').textContent = o.foe ? 'Chơi tiếp với ' + (tidy(o.foeName) || 'đối thủ') : 'Mở lại phòng ' + o.code;
-    const inv = !role && invite; $('go').hidden = $('other').hidden = !inv; $('create').hidden = $('join').hidden = !!inv; $('intro').textContent = inv ? 'Bạn được mời vào phòng ' + invite + '. Nhập tên rồi bấm Vào chơi.' : INTRO;
+    const inv = !role && invite; $('go').hidden = $('other').hidden = !inv; $('create').hidden = $('join').hidden = !!inv; $('intro').textContent = inv ? 'Bạn được mời vào phòng ' + invite + '. Nhập tên rồi vào.' : INTRO;
     if (inv) $('resume').hidden = true;
     document.title = 'Caro Duel';
-    $('waitmsg').textContent = role === 'h' ? 'Gửi link cho bạn chơi, hoặc đọc mã này. Giữ trang mở, người kia vào là bắt đầu.' : 'Đang vào phòng…';
+    $('waitmsg').textContent = role === 'h' ? 'Gửi link hoặc đọc mã này. Đừng tắt trang nhé.' : 'Đang vào phòng…';
     $('code').textContent = code; $('share').hidden = role !== 'h'; return;
   }
   const me = role, op = other(role), mine = canPlay();
@@ -424,7 +424,7 @@ function draw() {
   const wait = S.ready[me] ? 'Chờ đối thủ…' : S.ready[op] ? 'Chơi tiếp nhé?' : '';
   $('status').textContent = !up ? 'Mất kết nối, đang nối lại…'
     : S.over ? (S.over === 'd' ? 'Hoà' : S.over === me ? 'Bạn thắng' : 'Bạn thua') + (wait ? '. ' + wait : '')
-    : pending ? 'Đang gửi nước đi…' : mine ? (pick ? 'Chạm lại ô đó để đánh' : S.moves.length ? 'Đến lượt bạn' : 'Bạn là X, đi trước') : S.moves.length ? (foeName || 'Đối thủ') + ' đang nghĩ…' : `Bạn là O, ${foeName || 'đối thủ'} đi trước`;
+    : pending ? 'Đang gửi nước đi…' : mine ? (pick ? 'Chạm lần nữa để đánh' : S.moves.length ? 'Đến lượt bạn' : 'Bạn là X, đi trước') : S.moves.length ? (foeName || 'Đối thủ') + ' đang nghĩ…' : `Bạn là O, ${foeName || 'đối thủ'} đi trước`;
   document.title = mine ? '● Đến lượt bạn' : 'Caro Duel'; chat?.turn(mine);
   $('play').hidden = !pick; $('again').hidden = !S.over; $('again').disabled = !up || S.ready[me];
   $('sound').textContent = sound ? 'Tiếng: bật' : 'Tiếng: tắt'; $('sound').hidden = !!pick || !!S.over;
@@ -448,7 +448,7 @@ function draw() {
 $('name').value = myName;
 function named() { // phải có tên mới vào phòng
   myName = tidy($('name').value); $('name').value = myName;
-  if (!myName) { note('Nhập tên của bạn trước đã.'); $('name').focus(); return false; }
+  if (!myName) { note('Nhập tên đã.'); $('name').focus(); return false; }
   disk.set('caro-ten', myName); return true;
 }
 $('name').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); invite ? $('go').click() : $('in').value ? $('join').requestSubmit() : $('name').blur(); } };
@@ -459,15 +459,15 @@ $('create').onclick = () => { if (!named()) return; beep(440); enter('h', rnd(5)
 $('join').onsubmit = e => { e.preventDefault(); if (!named()) return; const c = clean($('in').value); if (c.length < 5) return note('Mã phòng có 5 ký tự.'); $('in').blur(); beep(440); enter('g', c); };
 $('share').onclick = async () => {
   const url = location.origin + location.pathname + '?p=' + code;
-  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: 'Caro Duel', text: 'Vào chơi caro với mình nhé, phòng ' + code, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); note('Đã chép link, dán vào tin nhắn là xong.'); } catch { note(url); }
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: 'Caro Duel', text: 'Làm ván caro không, phòng ' + code, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); note('Đã chép link.'); } catch { note(url); }
 };
 $('cancel').onclick = () => quit();
 $('play').onclick = () => { if (pick && canPlay()) move(pick); };
 $('back').onclick = () => { const k = S.moves.at(-1) || [0, 0]; aim(k[0] + .5, k[1] + .5, Math.max(cam.z, 32)); };
 $('again').onclick = () => { const m = { t: 'again', r: S.round }; role === 'h' ? act('h', m) : send(m); };
 $('sound').onclick = () => { sound = !sound; disk.set('caro-tieng', sound ? 1 : 0); beep(440); draw(); };
-$('leave').onclick = () => { if (S.over || !S.moves.length || !up || confirm('Ván đang dở. Rời phòng?')) quit(); };
+$('leave').onclick = () => { if (S.over || !S.moves.length || !up || confirm('Đang dở ván, thoát thật à?')) quit(); };
 addEventListener('resize', resize); resize();
 
 function boot() {

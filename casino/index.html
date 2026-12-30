@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Casino</title>
-<meta name="description" content="Bốn trò bài chơi cùng bạn bè, mỗi người một máy, tính bằng điểm.">
+<meta name="description" content="Tá lả, sâm, poker, ba cây. Chơi điểm, không tiền thật.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%232f2a3b' d='M1 2h6v4H1z'/%3E%3Cpath fill='%23fff' d='M2 3h1v2H2z'/%3E%3Cpath fill='%23d8343f' d='M5 3h1v1H5zM4 4h1v1H4z'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#5b1a2b">
@@ -48,7 +48,7 @@ footer{margin-top:24px;font-size:20px}#games a{color:#2f2a3b}.home{display:inlin
 <main>
   <header>
     <h1>Casino</h1>
-    <p>Chọn bàn, tạo phòng rồi gửi link cho bạn bè. Chơi bằng điểm, không có tiền thật.</p>
+    <p>Rủ bạn vào làm vài ván. Chơi điểm thôi, không tiền thật.</p>
   </header>
   <section id="games" aria-label="Danh sách trò chơi"></section>
   <footer><a class="home" href="/">Về sảnh</a></footer>
@@ -57,10 +57,10 @@ footer{margin-top:24px;font-size:20px}#games a{color:#2f2a3b}.home{display:inlin
 {
 // Thêm trò mới: thêm một dòng vào đây và một ảnh webp 960x600 vào thư mục anh/, rồi thêm cả hai vào danh sách trong sw.js
 const GAMES = [
-  { ten: 'Ta La Party', link: '/tala/', anh: '/anh/tala.webp', ta: 'Tá lả 2 đến 4 người, mỗi người một máy.', khoa: 'tala-kyluc', diem: n => n + ' ván nhất' },
-  { ten: 'Sam Showdown', link: '/sam/', anh: '/anh/sam.webp', ta: 'Sâm lốc 2 đến 4 người. Hết bài trước là thắng.', khoa: 'sam-kyluc', diem: n => n + ' ván thắng' },
-  { ten: 'Poker Night', link: '/poker/', anh: '/anh/poker.webp', ta: 'Texas Hold\'em 2 đến 6 người, vào bàn 1000 điểm.', khoa: 'poker-kyluc', diem: n => n + ' ván thắng' },
-  { ten: 'Ba Cay Club', link: '/bacay/', anh: '/anh/bacay.webp', ta: 'Ba cây có chương, 2 đến 6 người.', khoa: 'bacay-kyluc', diem: n => n + ' ván thắng' },
+  { ten: 'Ta La Party', link: '/tala/', anh: '/anh/tala.webp', ta: 'Phỏm, 2-4 người.', khoa: 'tala-kyluc', diem: n => n + ' ván nhất' },
+  { ten: 'Sam Showdown', link: '/sam/', anh: '/anh/sam.webp', ta: 'Sâm lốc, 2-4 người.', khoa: 'sam-kyluc', diem: n => n + ' ván thắng' },
+  { ten: 'Poker Night', link: '/poker/', anh: '/anh/poker.webp', ta: 'Texas Hold\'em, 2-6 người.', khoa: 'poker-kyluc', diem: n => n + ' ván thắng' },
+  { ten: 'Ba Cay Club', link: '/bacay/', anh: '/anh/bacay.webp', ta: 'Có chương, 2-6 người.', khoa: 'bacay-kyluc', diem: n => n + ' ván thắng' },
 ];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const best = k => { try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } };

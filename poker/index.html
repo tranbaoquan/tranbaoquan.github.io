@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Poker Night</title>
-<meta name="description" content="Poker Texas Hold'em 2 đến 6 người, mỗi người một máy, chơi bằng điểm. Gửi link là vào chơi.">
+<meta name="description" content="Poker Texas Hold'em 2-6 người, gửi link là chơi.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%2323694a' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23fff' d='M2 1h4v6H2z'/%3E%3Cpath fill='%23b3262e' d='M4 2.500l1 1.500-1 1.500-1-1.500z'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#23694a">
@@ -89,19 +89,19 @@ body>.coin{position:fixed;left:0;top:0;z-index:15;width:20px;height:20px;backgro
 <main id="menu"><section class="panel">
   <div id="start">
     <h1>Poker Night</h1>
-    <p id="intro">Poker Texas Hold'em 2 đến 6 người, mỗi người một máy. Chơi bằng điểm, thiếu người thì thêm máy.</p>
+    <p id="intro">Texas Hold'em 2-6 người. Thiếu chân thì thêm máy.</p>
     <button class="wide gold" id="resume" hidden></button>
     <label>Tên của bạn<input id="name" maxlength="12" placeholder="Ví dụ: Tí" autocomplete="nickname" spellcheck="false" enterkeyhint="done"></label>
     <button class="main wide" id="go" hidden>Vào chơi</button>
     <button id="other" style="margin-top:18px" hidden>Tạo phòng khác</button>
     <button class="main wide" id="create">Tạo phòng</button>
     <form id="join"><input id="in" maxlength="5" placeholder="Nhập mã phòng" aria-label="Mã phòng" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Vào</button></form>
-    <details><summary>Luật chơi và cách tính điểm</summary>
-      <p>Mỗi người có 2 lá riêng, trên bàn lật dần 5 lá chung. Ai ghép được 5 lá mạnh nhất từ 7 lá đó thì ăn hũ.</p>
-      <p>Tới lượt thì xem (không cược thêm), theo (bỏ bằng người trước), tố (cược cao hơn) hoặc bỏ bài. Mọi người khác bỏ hết thì bạn thắng luôn, không phải ngửa bài.</p>
+    <details><summary>Luật chơi</summary>
+      <p>Mỗi người 2 lá, bàn lật dần 5 lá chung. Ghép 5 lá mạnh nhất từ 7 lá đó, ai to nhất ăn hũ.</p>
+      <p>Tới lượt thì xem (không cược thêm), theo (bằng người trước), tố (cao hơn) hoặc bỏ. Cả bàn bỏ hết thì ăn luôn, khỏi ngửa bài.</p>
       <p>Từ yếu đến mạnh: mậu thầu, một đôi, hai đôi, sám cô, sảnh, thùng (5 lá cùng chất), cù lũ (ba và đôi), tứ quý, thùng phá sảnh.</p>
-      <p>Vào bàn có 1000 điểm. Mỗi ván hai người sau nút D cược trước 5 và 10. Hết điểm thì ván sau được cấp lại 1000, phần đó tính vào lỗ.</p>
-      <p>Mỗi lượt 30 giây. Hết giờ thì tự xem, không xem được thì tự bỏ bài.</p>
+      <p>Vào bàn có 1000 điểm. Hai người sau nút D cược trước 5 và 10. Cháy túi thì được cấp lại 1000, tính vào lỗ.</p>
+      <p>Mỗi lượt 30 giây. Hết giờ thì tự xem, không xem được thì tự bỏ.</p>
     </details>
   </div>
   <div id="room" hidden>
@@ -246,7 +246,7 @@ const UI = {
   sub(p, i, end) { const me = i === V.me && !end ? `, lãi ${sg(p.score)}` : ''; return (p.fold ? 'Đã bỏ' : end ? p.name5 || 'Thắng' : (p.say || (p.bet ? 'Cược' : 'Trong ván')) + (p.bet ? ' ' + p.bet : '')) + me; },
   badge(p, i) { if (V.g.btn !== i) return null; const t = el('span', 'dl', 'D'); t.setAttribute('aria-label', 'Nút chia bài'); return t; },
   dim: p => p.fold, zone: (p, i, end, self) => end && !self && p.rest ? [cards(p.rest)] : [],
-  story: e => ({ start: `Ván ${V.round}, ${you(e.i)} cầm nút`, fold: `${you(e.i)} bỏ bài`, call: `${you(e.i)} theo ${e.x}`, check: `${you(e.i)} xem`, raise: `${you(e.i)} tố lên ${e.x}`, street: { 3: 'Lật 3 lá đầu', 4: 'Lật lá thứ tư', 5: 'Lật lá cuối' }[e.n], win: e.tie ? 'Hoà, chia đều hũ' : `${you(e.i)} thắng${e.w ? ' với ' + e.w : ', mọi người đã bỏ'}` })[e.k],
+  story: e => ({ start: `Ván ${V.round}, ${you(e.i)} cầm nút`, fold: `${you(e.i)} bỏ bài`, call: `${you(e.i)} theo ${e.x}`, check: `${you(e.i)} xem`, raise: `${you(e.i)} tố lên ${e.x}`, street: { 3: 'Lật 3 lá đầu', 4: 'Lật lá thứ tư', 5: 'Lật lá cuối' }[e.n], win: e.tie ? 'Hoà, chia đều hũ' : `${you(e.i)} thắng${e.w ? ' với ' + e.w : ', bỏ hết rồi'}` })[e.k],
   paint({ self, end, can }) {
     const g = V.g, l = g.lim; if (raiseK !== V.k) { raiseK = V.k; raising = false; }
     const board = el('div', 'board'); board.append(...Array.from({ length: 5 }, (_, i) => i < g.board.length ? card(g.board[i], 'mid') : el('div', 'card mid hole')));
@@ -387,8 +387,8 @@ async function hear(m) {
     if (typeof m.d !== 'string' || (hostId && m.from !== hostId)) return;
     let x; try { x = await unseal(m.from, m.d); } catch { return; }
     if (s !== session || !role) return;
-    if (x.t === 'full') { const c = code; invite = c; return quit('Bàn này đang đủ ' + MAX + ' người. Bấm Vào chơi để thử lại.'); }
-    if (x.t === 'bye') return quit(x.why === 'kick' ? 'Chủ phòng đã mời bạn ra khỏi bàn.' : 'Chủ phòng đã đóng phòng.');
+    if (x.t === 'full') { const c = code; invite = c; return quit('Bàn đủ ' + MAX + ' người rồi.'); }
+    if (x.t === 'bye') return quit(x.why === 'kick' ? 'Bị chủ phòng mời ra rồi.' : 'Chủ phòng nghỉ rồi.');
     if (!hostId) { hostId = m.from; keep(); }
     seen = Date.now(); note('');
     if (x.t === 'chat' || x.t === 'got') { chat?.receive(hostId, x, tidy(x.by) || V?.players[0]?.name || 'Chủ phòng'); return; }
@@ -431,11 +431,11 @@ function tick() {
   if (role === 'h') {
     let off = false; for (const p of guests()) if (p.on && now - (last.get(p.id) || 0) > 20000) { p.on = false; off = true; }
     if (off) { G.v++; sync(); } else if (beat % 2) for (const p of guests()) whisper(p.id, { t: 'ping' });
-    note(hubs.some(h => h.ready) || now - since < 9000 ? '' : 'Chưa ra được mạng, người khác chưa vào được. Đang thử lại…');
+    note(hubs.some(h => h.ready) || now - since < 9000 ? '' : 'Mạng lỗi, đang thử lại…');
   } else {
     if (up && now - seen > 20000) { up = false; draw(); }
     if (!up) shout('h', { t: 'hello', from: myId, name: myName }); else if (pending) whisper(hostId, { t: 'act', a: pending });
-    if (!V && now - since > 9000) note(hubs.some(h => h.ready) ? 'Chưa thấy chủ phòng. Nhờ họ mở lại trang trò chơi, bạn cứ để yên màn này, thấy là tự vào.' : 'Chưa ra được mạng, đang thử lại…');
+    if (!V && now - since > 9000) note(hubs.some(h => h.ready) ? 'Chủ phòng chưa mở máy. Nhắn họ mở lại game nhé, đang chờ…' : 'Mạng lỗi, đang thử lại…');
   }
 }
 setInterval(tick, 3000);
@@ -533,7 +533,7 @@ function seatBox(i) {
   if (V.phase === 'play' && V.todo.includes(i)) { box.classList.add('on'); time.append(el('i')); } if (!p.on) box.classList.add('off'); if (end && p.d > 0) box.classList.add('won');
   const badge = UI.badge?.(p, i); if (badge) nm.append(badge); if (p.in && UI.dim?.(p)) box.classList.add('dim');
   nm.append(el('b', '', p.name), el('span', '', UI.score ? UI.score(p) : sg(p.score)));
-  const sub = !p.in ? 'Vào từ ván sau' : !p.on && !end ? (p.gone ? 'Đã rời' : 'Mất mạng') + ', máy chơi thay' : (end && p.d ? sg(p.d) + ', ' : '') + UI.sub(p, i, end);
+  const sub = !p.in ? 'Vào từ ván sau' : !p.on && !end ? (p.gone ? 'Đã rời' : 'Mất mạng') + ', máy đánh hộ' : (end && p.d ? sg(p.d) + ', ' : '') + UI.sub(p, i, end);
   if (p.in) zone.append(...UI.zone(p, i, end, self).filter(Boolean)); box.append(nm, el('div', 'sub', sub), time); if (zone.childNodes.length) box.append(zone); return box;
 }
 function draw() {
@@ -544,18 +544,18 @@ function draw() {
     shotRound = role && V ? V.round : -1;
     document.title = UI.title; $('start').hidden = !!role; $('room').hidden = !role;
     const o = role ? null : unfinished(); $('resume').hidden = !o; if (o) $('resume').textContent = 'Vào lại bàn ' + o.code;
-    const inv = !role && invite; $('go').hidden = $('other').hidden = !inv; $('create').hidden = $('join').hidden = !!inv; $('intro').textContent = inv ? 'Bạn được mời vào bàn ' + invite + '. Nhập tên rồi bấm Vào chơi.' : INTRO;
+    const inv = !role && invite; $('go').hidden = $('other').hidden = !inv; $('create').hidden = $('join').hidden = !!inv; $('intro').textContent = inv ? 'Bạn được mời vào bàn ' + invite + '. Nhập tên rồi vào.' : INTRO;
     if (inv) $('resume').hidden = true;
     if (!role) return;
     const host = role === 'h', P = V?.players || [];
-    $('roommsg').textContent = !V ? 'Đang vào phòng…' : host ? 'Gửi link hoặc đọc mã này cho bạn chơi. Đủ 2 người là chia được.' : up ? 'Đã vào bàn. Chờ chủ phòng chia bài.' : 'Mất kết nối, đang nối lại…';
+    $('roommsg').textContent = !V ? 'Đang vào phòng…' : host ? 'Gửi link hoặc đọc mã này. Đủ 2 người là chia bài.' : up ? 'Chờ chủ phòng chia bài.' : 'Mất kết nối, đang nối lại…';
     $('code').textContent = code; $('deal').hidden = $('bot').hidden = !host; $('deal').disabled = P.length < 2; $('bot').disabled = P.length >= MAX;
     $('list').hidden = !V; $('list').replaceChildren(...P.map((p, i) => { const li = el('li'); li.append(el('span', '', p.name + (i === V.me ? ' (bạn)' : p.on ? '' : ' (mất mạng)')), document.createTextNode((p.score > 0 ? '+' : '') + p.score)); if (host && i !== V.me) { const b = btn('Bỏ', '', () => kick(i)); b.setAttribute('aria-label', 'Bỏ ' + p.name); li.append(b); } return li; }));
     return;
   }
   const self = V.players[V.me], end = V.phase === 'end', can = waiting(V) && up && !pending && !!self?.in, X = UI.paint({ self, end, can }), order = V.players.map((_, x) => (V.me + 1 + x) % V.players.length).filter(i => i !== V.me);
   $('foes').className = order.length > 3 ? 'many' : ''; $('foes').replaceChildren(...order.map(seatBox)); $('table').replaceChildren(...(X.table || []).filter(Boolean)); $('ev').textContent = (V.ev && UI.story(V.ev)) || '';
-  $('status').textContent = !up ? 'Mất kết nối, đang nối lại…' : !self?.in ? 'Bàn đang chơi, bạn vào từ ván sau' : pending ? 'Đang gửi…' : X.status || (end ? (role === 'h' ? 'Hết ván' : 'Chờ chủ phòng chia ván mới') : `${who(V.todo[0])} đang nghĩ…`);
+  $('status').textContent = !up ? 'Mất kết nối, đang nối lại…' : !self?.in ? 'Đang dở ván, chờ ván sau' : pending ? 'Đang gửi…' : X.status || (end ? (role === 'h' ? 'Hết ván' : 'Chờ chủ phòng chia ván mới') : `${who(V.todo[0])} đang nghĩ…`);
   document.title = can ? '● Đến lượt bạn' : UI.title; chat?.turn(can);
   $('self').replaceChildren(...(self ? [seatBox(V.me)] : [])); $('hand').replaceChildren(...(self?.in ? X.hand || [] : []));
   const bar = (X.bar || []).filter(Boolean); if (end && role === 'h') bar.push(btn('Ván nữa', 'main', deal), btn('Phòng chờ', '', toRoom));
@@ -576,13 +576,13 @@ setInterval(clock, 250);
 /* ---- Nút bấm ---- */
 function deal() { if (role === 'h' && G.phase !== 'play') { if (start(G)) { lastK = -1; step(); } else toRoom(); } }
 function kick(i) { const p = G.players[i]; if (!p || G.phase !== 'room') return; if (!p.bot) whisper(p.id, { t: 'bye', why: 'kick' }); G.players = G.players.filter(q => q !== p); G.v++; sync(); }
-const exit = () => { if (V?.phase !== 'play' || !V.players[V.me]?.in || confirm(role === 'h' ? 'Bạn là chủ phòng, rời là cả bàn nghỉ. Rời thật?' : 'Ván đang dở, máy sẽ chơi thay. Rời bàn?')) quit(); };
+const exit = () => { if (V?.phase !== 'play' || !V.players[V.me]?.in || confirm(role === 'h' ? 'Bạn là chủ phòng, thoát là cả bàn nghỉ. Thoát thật à?' : 'Đang dở ván, thoát thật à?')) quit(); };
 $('deal').onclick = deal; $('leave').onclick = exit; $('exit').onclick = exit;
 $('bot').onclick = () => { if (G.players.length >= MAX) return; const n = ['Máy Tèo', 'Máy Tí', 'Máy Nở', 'Máy Bống', 'Máy Cò'].find(x => !G.players.some(p => p.name === x)); G.players.push(seat('bot-' + rnd(6), n || 'Máy', true)); G.v++; sync(); };
 $('name').value = myName;
 function named() {
   myName = tidy($('name').value); $('name').value = myName;
-  if (!myName) { note('Nhập tên của bạn trước đã.'); $('name').focus(); return false; }
+  if (!myName) { note('Nhập tên đã.'); $('name').focus(); return false; }
   disk.set('ten-choi', myName); return true;
 }
 $('name').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); invite ? $('go').click() : $('in').value ? $('join').requestSubmit() : $('name').blur(); } };
@@ -593,7 +593,7 @@ $('create').onclick = () => { if (!named()) return; note(''); beep(440); enter('
 $('join').onsubmit = e => { e.preventDefault(); if (!named()) return; const c = clean($('in').value); if (c.length < 5) return note('Mã phòng có 5 ký tự.'); $('in').blur(); note(''); beep(440); enter('g', c); };
 $('share').onclick = async () => {
   const url = location.origin + location.pathname + '?p=' + code;
-  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: UI.title, text: 'Vào chơi ' + UI.name + ' nhé, phòng ' + code, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: UI.title, text: 'Làm ván ' + UI.name + ' không, phòng ' + code, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); $('share').textContent = 'Đã chép link'; setTimeout(() => { $('share').textContent = 'Gửi link'; }, 2000); } catch { note(url); }
 };
 function boot() {

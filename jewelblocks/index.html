@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Jewel Blocks</title>
-<meta name="description" content="Kéo khối đá quý vào bàn 8x8, đầy hàng hoặc cột thì nổ. Chơi trên điện thoại và máy tính.">
+<meta name="description" content="Xếp đá quý, đầy hàng là nổ.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%235a1530' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23ffc83d' d='M4 1l3 3-3 3-3-3z'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#5a1530">
@@ -43,7 +43,7 @@ dt{font-size:20px}dd{margin:0;font-size:46px;line-height:1}
 <button id="pause" aria-label="Tạm dừng" hidden><svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path id="icon" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
 <section id="panel" aria-live="polite">
   <h1 id="title">Jewel Blocks</h1>
-  <p id="msg">Kéo khối đá quý thả vào bàn. Đầy một hàng hoặc một cột thì nổ. Hết chỗ đặt là thua.</p>
+  <p id="msg">Kéo đá vào bàn, đầy hàng hoặc cột là nổ. Hết chỗ là thua.</p>
   <dl id="res" hidden><div><dt>Điểm</dt><dd id="rs"></dd></div><div><dt>Kỷ lục</dt><dd id="rb"></dd></div></dl>
   <div class="row"><button id="go">Chơi</button><button id="fresh" hidden>Ván mới</button><button id="sound" hidden></button></div>
   <div id="bxh"></div>
@@ -276,8 +276,8 @@ function ui() {
   $('pause').setAttribute('aria-label', mode === 'pause' ? 'Chơi tiếp' : 'Tạm dừng');
   $('icon').setAttribute('d', mode === 'pause' ? 'M4 2h2v1h2v1h2v1h2v2h1v2h-1v2h-2v1H8v1H6v1H4z' : 'M3 2h4v12H3zM9 2h4v12H9z');
   const saved = mode === 'start' && S.score > 0;
-  if (mode === 'pause') { $('title').textContent = 'Tạm dừng'; $('msg').textContent = 'Cứ thong thả, trò này không tính giờ.'; }
-  if (mode === 'dead') { $('title').textContent = record ? 'Kỷ lục mới!' : 'Hết chỗ rồi'; $('msg').textContent = 'Không còn ô nào đặt vừa khối trong khay.'; }
+  if (mode === 'pause') { $('title').textContent = 'Tạm dừng'; $('msg').textContent = 'Không tính giờ đâu.'; }
+  if (mode === 'dead') { $('title').textContent = record ? 'Kỷ lục mới!' : 'Hết chỗ rồi'; $('msg').textContent = 'Hết chỗ đặt rồi.'; }
   $('go').textContent = mode === 'dead' ? 'Ván mới' : mode === 'pause' || saved ? 'Chơi tiếp' : 'Chơi';
   $('fresh').hidden = mode !== 'pause' && !saved; $('fresh').textContent = 'Ván mới'; sure = 0;
   $('sound').hidden = mode !== 'pause'; $('sound').textContent = sound ? 'Tiếng: bật' : 'Tiếng: tắt';
@@ -287,7 +287,7 @@ function ui() {
 }
 function resume() { mode = 'play'; ui(); }
 $('go').addEventListener('click', e => { e.currentTarget.blur(); mode === 'dead' ? newGame() : resume(); });
-$('fresh').addEventListener('click', e => { if (sure++) { e.currentTarget.blur(); newGame(); } else e.currentTarget.textContent = 'Bỏ ván này? Bấm lại'; });
+$('fresh').addEventListener('click', e => { if (sure++) { e.currentTarget.blur(); newGame(); } else e.currentTarget.textContent = 'Bỏ ván? Bấm lại'; });
 $('pause').addEventListener('click', e => { e.currentTarget.blur(); if (mode === 'pause') resume(); else if (mode === 'play') { drop(false); mode = 'pause'; ui(); } });
 $('sound').addEventListener('click', () => { sound = !sound; save('jewel-tieng', sound ? 'bat' : 'tat'); $('sound').textContent = sound ? 'Tiếng: bật' : 'Tiếng: tắt'; });
 addEventListener('keydown', e => { if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat && !$('pause').hidden) $('pause').click(); });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Game Lobby</title>
-<meta name="description" content="Mấy trò nhỏ chơi ngay trên web, điện thoại hay máy tính đều được.">
+<meta name="description" content="Mấy trò chơi giết thời gian, mở web là chơi.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%232f2a3b' d='M1 2h6v4H1z'/%3E%3Cpath fill='%23fff' d='M2 3h1v2H2z'/%3E%3Cpath fill='%23d8343f' d='M5 3h1v1H5zM4 4h1v1H4z'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#ffc83d">
@@ -48,11 +48,10 @@ footer{margin-top:20px;font-size:20px}
 <main>
   <header>
     <h1>Game Lobby</h1>
-    <p>Chọn một trò rồi chơi luôn, không cần đăng nhập.</p>
+    <p>Rảnh thì làm ván.</p>
   </header>
   <section id="games" aria-label="Danh sách trò chơi"></section>
-  <p id="app" hidden><button type="button">Cài lên máy như ứng dụng</button><span></span></p>
-  <footer>Kỷ lục là của riêng máy này. Đứng đầu là tính trên tất cả mọi người.</footer>
+  <p id="app" hidden><button type="button">Cài lên máy</button><span></span></p>
 </main>
 <script src="/bxh.js"></script>
 <script>
@@ -60,12 +59,12 @@ footer{margin-top:20px;font-size:20px}
 // Thêm trò mới: thêm một dòng vào đây và một ảnh webp 960x600 vào thư mục anh/, rồi thêm cả hai vào danh sách trong sw.js
 const phut = n => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
 const GAMES = [
-  { ten: 'Casino', link: '/casino/', anh: '/anh/casino.webp', ta: 'Tá lả, sâm, poker và ba cây. Chơi bằng điểm, mỗi người một máy.' },
-  { ten: 'Temple Rush', link: '/temple/', anh: '/anh/temple-2.webp', ta: '15 màn qua rừng đền, hang lửa, hầm băng: gom kim cương, né đá rơi, hạ trùm.', khoa: 'temple-kyluc', diem: n => n + ' kim cương' },
-  { ten: 'Caro Duel', link: '/caro/', anh: '/anh/caro.webp', ta: 'Caro 2 người, mỗi người một máy.', khoa: 'caro-kyluc', diem: n => n + ' ván thắng' },
-  { ten: 'Office Survivor', link: '/vanphong/', anh: '/anh/vanphong.webp', ta: 'Né bug, deadline và Sếp càng lâu càng tốt.', khoa: 'vanphong-kyluc', bxh: 'vanphong', diem: phut },
-  { ten: 'Jewel Blocks', link: '/jewelblocks/', anh: '/anh/jewelblocks.webp', ta: 'Kéo khối đá quý vào bàn, đầy hàng là nổ.', khoa: 'jewel-kyluc', bxh: 'jewel', diem: n => n + ' điểm' },
-  { ten: 'Flappy Bird', link: '/flappybird/', anh: '/anh/flappybird.webp', ta: 'Chạm để vỗ cánh, lách qua khe ống.', khoa: 'flappy-kyluc', bxh: 'flappy', diem: n => n + ' điểm' },
+  { ten: 'Casino', link: '/casino/', anh: '/anh/casino.webp', ta: 'Tá lả, sâm, poker, ba cây.' },
+  { ten: 'Temple Rush', link: '/temple/', anh: '/anh/temple-2.webp', ta: 'Nhặt kim cương, né đá, đánh trùm. 15 màn.', khoa: 'temple-kyluc', diem: n => n + ' kim cương' },
+  { ten: 'Caro Duel', link: '/caro/', anh: '/anh/caro.webp', ta: 'Caro 2 người, bàn không giới hạn.', khoa: 'caro-kyluc', diem: n => n + ' ván thắng' },
+  { ten: 'Office Survivor', link: '/vanphong/', anh: '/anh/vanphong.webp', ta: 'Né bug, né deadline, né Sếp.', khoa: 'vanphong-kyluc', bxh: 'vanphong', diem: phut },
+  { ten: 'Jewel Blocks', link: '/jewelblocks/', anh: '/anh/jewelblocks.webp', ta: 'Xếp đá quý, đầy hàng là nổ.', khoa: 'jewel-kyluc', bxh: 'jewel', diem: n => n + ' điểm' },
+  { ten: 'Flappy Bird', link: '/flappybird/', anh: '/anh/flappybird.webp', ta: 'Chạm để bay, đừng đâm ống.', khoa: 'flappy-kyluc', bxh: 'flappy', diem: n => n + ' điểm' },
 ];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const best = k => { try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } };
@@ -87,7 +86,7 @@ let ask = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; tip.hidden = true; app.hidden = setup.hidden = false; });
 setup.onclick = () => { ask?.prompt(); ask = null; app.hidden = true; };
 addEventListener('appinstalled', () => { app.hidden = true; });
-if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) { setup.hidden = true; tip.textContent = 'Muốn mở như ứng dụng: bấm nút Chia sẻ, chọn Thêm vào MH chính.'; app.hidden = false; }
+if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) { setup.hidden = true; tip.textContent = 'Bấm Chia sẻ rồi chọn Thêm vào MH chính.'; app.hidden = false; }
 }
 </script>
 <script>addEventListener('load', () => navigator.serviceWorker?.register('/sw.js').catch(() => {}));</script>

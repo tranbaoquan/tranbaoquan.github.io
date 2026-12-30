@@ -31,7 +31,7 @@ window.BXH = (() => {
   if (API) (async () => { const w = get('bxh-cho') || {}; for (const g in w) if (SHOW[g]) try { await send(g, w[g].n, w[g].s); } catch {} })();
 
   function table(g, mine) {
-    const list = data?.[g] || []; if (!list.length) return el('p', '', 'Chưa có ai. Bạn mở hàng đi!');
+    const list = data?.[g] || []; if (!list.length) return el('p', '', 'Chưa có ai. Mở hàng đi!');
     const t = el('table'); t.append(el('caption', '', 'Top 10'));
     list.forEach(([n, s], i) => { const tr = el('tr', mine && n.toLowerCase() === mine.toLowerCase() ? 'me' : ''); tr.append(el('td', '', i + 1), el('td', '', n), el('td', '', SHOW[g](s))); t.append(tr); });
     return t;
@@ -45,22 +45,22 @@ window.BXH = (() => {
     const me = { kind }; state.set(box, me); const live = () => state.get(box) === me, put = (...x) => { if (live()) box.replaceChildren(...x); };
     box.className = 'bxh'; box.onkeydown = e => e.stopPropagation(); // gõ tên không điều khiển trò
     if (!kind) return put();
-    const fail = again => put(el('p', '', 'Chưa tải được bảng xếp hạng.'), button('Thử lại', again));
-    const view = async () => { put(el('p', '', 'Đang tải bảng xếp hạng…')); try { await top(); put(table(g, get('bxh-ten'))); } catch { fail(view); } };
+    const fail = again => put(el('p', '', 'Mạng lỗi, chưa tải được.'), button('Thử lại', again));
+    const view = async () => { put(el('p', '', 'Đang tải…')); try { await top(); put(table(g, get('bxh-ten'))); } catch { fail(view); } };
     if (kind === 'idle') return put(button('Bảng xếp hạng', view));
     const save = async name => {
       put(el('p', '', 'Đang ghi điểm…'));
       try { await send(g, name, score); put(table(g, name), button('Đổi tên', () => form(name))); }
-      catch { put(el('p', '', 'Chưa ghi được điểm, lần sau mở trò sẽ tự gửi lại.'), button('Thử lại', () => save(name))); }
+      catch { put(el('p', '', 'Mạng lỗi, lát nữa tự gửi lại.'), button('Thử lại', () => save(name))); }
     };
     const form = (name = '') => {
       const f = el('form'), l = el('label', '', 'Lọt top 10! Ghi tên bạn'), i = el('input'), r = el('div', 'r'), b = el('button', '', 'Ghi');
-      i.maxLength = 12; i.value = name; i.autocomplete = 'nickname'; i.spellcheck = false; i.enterKeyHint = 'done'; r.append(i, b); l.append(r); f.append(l, el('small', '', 'Tên và điểm ai cũng xem được.'));
+      i.maxLength = 12; i.value = name; i.autocomplete = 'nickname'; i.spellcheck = false; i.enterKeyHint = 'done'; r.append(i, b); l.append(r); f.append(l, el('small', '', 'Ai cũng xem được tên này.'));
       f.onsubmit = e => { e.preventDefault(); const n = tidy(i.value); if (!n) return i.focus(); set('bxh-ten', n); i.blur(); save(n); };
       put(f, table(g, ''));
     };
     const over = async () => {
-      put(el('p', '', 'Đang tải bảng xếp hạng…'));
+      put(el('p', '', 'Đang tải…'));
       try { await top(); } catch { const n = tidy(get('bxh-ten')); if (n && score > 0) hold(g, n, score); return fail(over); }
       if (!live()) return;
       const name = tidy(get('bxh-ten')), list = data[g], old = list.find(x => x[0].toLowerCase() === name.toLowerCase());
