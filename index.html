@@ -42,6 +42,7 @@ footer{margin-top:34px;font-size:20px}
 // Thêm trò mới: thêm một dòng vào đây và một ảnh 960x600 vào thư mục anh/
 const phut = n => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
 const GAMES = [
+  { ten: 'Ta La Party', link: '/tala/', anh: 'anh/tala.png', ta: 'Tá lả 2 đến 4 người, mỗi người một máy. Thiếu người thì thêm máy.', khoa: 'tala-kyluc', diem: n => n + ' ván nhất' },
   { ten: 'Caro Duel', link: '/caro/', anh: 'anh/caro.png', ta: 'Hai người, mỗi người một máy. Gửi link là vào đánh.', khoa: 'caro-kyluc', diem: n => n + ' ván thắng' },
   { ten: 'Office Survivor', link: '/vanphong/', anh: 'anh/vanphong.png', ta: 'Né bug, email, deadline và Sếp. Trụ được bao lâu?', khoa: 'vanphong-kyluc', diem: phut },
   { ten: 'Jewel Blocks', link: '/jewelblocks/', anh: 'anh/jewelblocks.png', ta: 'Kéo khối đá quý vào bàn, đầy hàng là nổ.', khoa: 'jewel-kyluc', diem: n => n + ' điểm' },
