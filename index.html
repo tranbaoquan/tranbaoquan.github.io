@@ -61,6 +61,7 @@ footer{margin-top:20px;font-size:20px}
 const phut = n => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
 const GAMES = [
   { ten: 'Casino', link: '/casino/', anh: '/anh/casino.webp', ta: 'Tá lả, sâm, poker và ba cây. Chơi bằng điểm, mỗi người một máy.' },
+  { ten: 'Temple Rush', link: '/temple/', anh: '/anh/temple.webp', ta: 'Vượt ải trong đền cổ: gom kim cương, né đá rơi, hạ rắn.', khoa: 'temple-kyluc', diem: n => n + ' kim cương' },
   { ten: 'Caro Duel', link: '/caro/', anh: '/anh/caro.webp', ta: 'Caro 2 người, mỗi người một máy.', khoa: 'caro-kyluc', diem: n => n + ' ván thắng' },
   { ten: 'Office Survivor', link: '/vanphong/', anh: '/anh/vanphong.webp', ta: 'Né bug, deadline và Sếp càng lâu càng tốt.', khoa: 'vanphong-kyluc', bxh: 'vanphong', diem: phut },
   { ten: 'Jewel Blocks', link: '/jewelblocks/', anh: '/anh/jewelblocks.webp', ta: 'Kéo khối đá quý vào bàn, đầy hàng là nổ.', khoa: 'jewel-kyluc', bxh: 'jewel', diem: n => n + ' điểm' },
