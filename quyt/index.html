@@ -76,7 +76,7 @@ p{margin:0 0 14px;text-wrap:pretty}
 /* ---- Vật lý và luật: không đụng tới màn hình, nhịp cố định 60 lần/giây. Quái, sàn chạy là hàm của thời gian nên chương trình thử chép trạng thái rất rẻ ---- */
 const R = 10, TAU = Math.PI * 2;
 const DANG = { // quýt, dừa (nặng, phá gạch nứt, không sợ gai), bông gòn (nhẹ, nổi, gió nâng)
-  quyt: { g: .25, nhay: 5.4, max: 2.7, acc: .15, e: .34, noi: .17, gio: .15 }, dua: { g: .34, nhay: 4.1, max: 2.4, acc: .13, e: .08, noi: .04, gio: 0 }, bong: { g: .12, nhay: 3.9, max: 2.3, acc: .11, e: .5, noi: .34, gio: 1 } };
+  quyt: { g: .25, nhay: 5.4, max: 2.3, acc: .15, e: .34, noi: .17, gio: .15 }, dua: { g: .34, nhay: 4.1, max: 2.1, acc: .13, e: .08, noi: .04, gio: 0 }, bong: { g: .12, nhay: 3.9, max: 2.05, acc: .11, e: .5, noi: .34, gio: 1 } };
 function cong(p, kin = 8) { // đường cong mượt qua các điểm
   const o = []; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)]; for (let k = 0; k < kin; k++) { const t = k / kin, u = t * t, v = u * t, f = n => .5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * u + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * v); o.push([f(0), f(1)]); } } o.push(p[p.length - 1]); return o;
 }
@@ -113,8 +113,9 @@ function step(S, L, dir = 0, nhay = false) {
   if (S.bay) S.bay--;
   // điều khiển: trên mặt đất thì đẩy dọc theo mặt dốc
   const doc = S.gr ? -S.ny * S.vx + S.nx * S.vy : S.vx; // tốc độ dọc theo mặt đang lăn
-  if (dir && doc * dir < F.max) { if (S.gr) { S.vx += -S.ny * dir * F.acc; S.vy += S.nx * dir * F.acc; } else S.vx += dir * F.acc * .75; } // tự đẩy chỉ tới tốc độ tối đa, xuống dốc thì trọng lực cho nhanh hơn
-  if (!S.bay) { const c = S.gr ? (dir ? .985 : .965) : (dir ? .998 : .99); if (!dir || Math.abs(doc) > F.max) { S.vx *= c; if (S.gr) S.vy *= c; } }
+  if (dir && doc * dir < F.max) { const p = doc * dir < 0 ? 2 : 1; // bấm ngược hướng thì phanh gấp đôi
+    if (S.gr) { S.vx += -S.ny * dir * F.acc * p; S.vy += S.nx * dir * F.acc * p; } else S.vx += dir * F.acc * .75 * p; } // tự đẩy chỉ tới tốc độ tối đa, xuống dốc thì trọng lực cho nhanh hơn
+  if (!S.bay) { const c = S.gr ? (dir ? .97 : .93) : (dir ? .995 : .965); if (!dir || Math.abs(doc) > F.max) { S.vx *= c; if (S.gr) S.vy *= c; } }
   S.vy += F.g; let uot = 0;
   for (const n of L.nuoc) if (S.x > n.x0 && S.x < n.x1 && S.y + R > n.y && S.y - R < n.day) { uot = Math.min(1, (S.y + R - n.y) / (2 * R)); S.vy -= F.noi * uot * (S.f === 'bong' ? 1 : 1); S.vx *= 1 - .03 * uot; S.vy *= 1 - .045 * uot; }
   if (uot > .3 && !S.uot) ev('tom'); S.uot = uot > .3 ? 1 : 0;
