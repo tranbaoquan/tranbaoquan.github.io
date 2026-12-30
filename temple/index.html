@@ -19,7 +19,7 @@
 #pad *,#hit *,#moc *,#hud,#hud *,#say{touch-action:none}
 html,body{height:100%;overscroll-behavior:none}
 body{color-scheme:dark;margin:0;overflow:hidden;background:#141019;color:#fff3dc;font:22px/1.2 "VT323",ui-monospace,monospace;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+canvas{image-rendering:pixelated;position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 [hidden]{display:none!important}
 #hud{position:fixed;top:0;left:0;right:0;height:58px;padding:0 74px 0 12px;display:flex;align-items:center;gap:14px;background:#1d1420;border-bottom:3px solid #b3935f;font-size:27px;line-height:1;pointer-events:none;white-space:nowrap}
 #hud span{display:flex;align-items:center;gap:5px}
@@ -893,37 +893,47 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && mod
 
 /* ---- Vẽ ---- */
 let day = 0, W = 0, H = 0, Z = 3, K = 1;
-function size() { day = parseFloat(getComputedStyle(pad).getPropertyValue('padding-bottom')) || 0; K = Math.min(devicePixelRatio || 1, 3); W = cv.width = Math.round(innerWidth * K); H = cv.height = Math.round(innerHeight * K); Z = Math.max(1, Math.round(Math.max(34, Math.min(56, innerWidth / 8, innerHeight / 9)) * K / 16)); g.imageSmoothingEnabled = false; wake(); }
+function size() { day = parseFloat(getComputedStyle(pad).getPropertyValue('padding-bottom')) || 0; K = Math.min(devicePixelRatio || 1, 2); W = cv.width = Math.round(innerWidth * K); H = cv.height = Math.round(innerHeight * K); Z = Math.max(1, Math.round(Math.max(34, Math.min(56, innerWidth / 8, innerHeight / 9)) * K / 16)); g.imageSmoothingEnabled = false; wake(); }
 const hash = (x, y) => ((x * 73856093 ^ y * 19349663) >>> 3) & 3;
+/* tường, nền, lá ít khi đổi: vẽ sẵn vào một tấm nhỏ (16 điểm mỗi ô), chỉ sửa ô nào vừa đổi, mỗi khung hình chép một lần */
+const nen = document.createElement('canvas'), ng = nen.getContext('2d', { alpha: false }); let vien = 0, nenCu = null, nenKhu = -1;
+const solid = c => c === WALL || c === FAKE || c === CRACK || c === RING;
+function nenTinh(T) {
+  const { w, h, f } = S, G = S.g, M = Math.max(7, Math.ceil((W / T - w) / 2) + 1, Math.ceil((H / T - h) / 2) + 1), moi = !nenCu || nenKhu !== khu || vien !== M || nenCu.w !== w || nenCu.map !== man || nenCu.length !== G.length;
+  const o = (n, x, y) => ng.drawImage(atlas, ...IMG[n], 16, 16, (x + M) * 16, (y + M) * 16, 16, 16), loai = c => solid(c) || c === LEAF ? c : EMPTY;
+  if (moi) { vien = M; nenKhu = khu; nen.width = (w + M * 2) * 16; nen.height = (h + M * 2) * 16; nenCu = new Uint8Array(G.length); nenCu.w = w; nenCu.map = man; for (let y = -M; y < h + M; y++) for (let x = -M; x < w + M; x++) if (x < 0 || y < 0 || x >= w || y >= h) o('wall' + khu + hash(x + 64, y + 64), x, y); } // ngoài bản đồ là đá đặc
+  const sua = new Set(); for (let i = 0; i < G.length; i++) { const c = loai(G[i]); if (c === nenCu[i]) continue; const ke = moi || solid(c) !== solid(nenCu[i]); nenCu[i] = c; sua.add(i); if (ke && !moi) for (const k of [i - 1, i + 1, i - w, i + w]) if (k >= 0 && k < G.length) sua.add(k); }
+  for (const i of sua) { const x = i % w, y = i / w | 0, c = nenCu[i];
+    if (c === WALL || c === FAKE || c === RING) { o(c === WALL ? 'wall' + khu + hash(x, y) : (c === FAKE ? 'fake' : 'ring') + khu, x, y); if (x && !solid(G[i - 1])) o('eL' + khu, x, y); if (x < w - 1 && !solid(G[i + 1])) o('eR' + khu, x, y); if (y < h - 1 && !solid(G[i + w])) o('eB' + khu, x, y); if (y && !solid(G[i - w])) o('eT' + khu, x, y); continue; }
+    if (c === LEAF) { o('leaf' + khu + hash(x, y), x, y); continue; }
+    o(f[i] === ICE ? 'ice' : 'floor' + khu + hash(x, y), x, y); if (y && solid(G[i - w])) o('shade', x, y); }
+}
 function draw(a, now) {
-  const T = TILE * Z; g.fillStyle = '#0c0a10'; g.fillRect(0, 0, W, H); if (!S) return backdrop(now);
+  const T = TILE * Z; if (!S) return backdrop(now);
   const w = S.w, h = S.h, me = where(S.p, a), top = 62 * K, bot = (touch.matches ? !luu.vuot ? (H > W ? 196 : 16) + day : S.bua ? 104 : 16 : 16) * K; // chừa chỗ cho thanh trên và nút dưới
   const le = touch.matches && !luu.vuot && W > H ? 190 * K : 0; // xoay ngang: cuộn thêm hai bên để nút không che nhân vật
   const giua = H * (touch.matches && H > W ? .46 : .5);
   const lim = (c, len, view, lo, hi) => len * T <= view - lo - hi ? lo + (view - lo - hi - len * T) / 2 : Math.max(view - hi - len * T, Math.min(lo, c));
   const tx = lim(W / 2 - (me.x + .5) * T, w, W, le, le), ty = lim(giua - (me.y + .5) * T, h, H, top, bot);
   if (!cam) cam = { x: tx, y: ty }; const f = calm.matches ? 1 : 1 - Math.pow(.0008, dt); cam.x += (tx - cam.x) * f; cam.y += (ty - cam.y) * f;
-  const sh = calm.matches ? 0 : shake * Z * .5, snap = v => Math.round(v / Z) * Z, ox = snap(cam.x + (Math.random() - .5) * sh), oy = snap(cam.y + (Math.random() - .5) * sh);
-  const put = (n, x, y, flip) => { const [sx, sy] = IMG[n], X = ox + Math.round(x * 16) * Z, Y = oy + Math.round(y * 16) * Z; if (X < -T * 2 || Y < -T * 2 || X > W + T || Y > H + T) return; if (flip) { g.save(); g.translate(X + T, Y); g.scale(-1, 1); g.drawImage(atlas, sx, sy, 16, 16, 0, 0, T, T); g.restore(); } else g.drawImage(atlas, sx, sy, 16, 16, X, Y, T, T); };
+  const sh = calm.matches ? 0 : shake * Z * .5, snap = Math.round, ox = snap(cam.x + (Math.random() - .5) * sh), oy = snap(cam.y + (Math.random() - .5) * sh);
+  const put = (n, x, y, flip) => { const [sx, sy] = IMG[n], X = snap(ox + x * T), Y = snap(oy + y * T); if (X < -T * 2 || Y < -T * 2 || X > W + T || Y > H + T) return; if (flip) { g.save(); g.translate(X + T, Y); g.scale(-1, 1); g.drawImage(atlas, sx, sy, 16, 16, 0, 0, T, T); g.restore(); } else g.drawImage(atlas, sx, sy, 16, 16, X, Y, T, T); };
   const x0 = Math.max(0, Math.floor(-ox / T)), x1 = Math.min(w - 1, Math.floor((W - ox) / T)), y0 = Math.max(0, Math.floor(-oy / T)), y1 = Math.min(h - 1, Math.floor((H - oy) / T)), blink = now / 1000;
-  const solid = c => c === WALL || c === FAKE || c === CRACK || c === RING, bt = blink * 3 & 1;
-  for (let y = Math.floor(-oy / T); y * T < H - oy; y++) for (let x = Math.floor(-ox / T); x * T < W - ox; x++) if (x < 0 || y < 0 || x >= w || y >= h) put('wall' + khu + hash(x + 64, y + 64), x, y); // ngoài bản đồ là đá đặc
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { // nền
-    const i = y * w + x, c = S.g[i], k = S.f[i]; 
-    if (c === WALL || c === FAKE || c === RING) { put(c === WALL ? 'wall' + khu + hash(x, y) : (c === FAKE ? 'fake' : 'ring') + khu, x, y); if (x && !solid(S.g[i - 1])) put('eL' + khu, x, y); if (x < w - 1 && !solid(S.g[i + 1])) put('eR' + khu, x, y); if (y < h - 1 && !solid(S.g[i + w])) put('eB' + khu, x, y); if (y && !solid(S.g[i - w])) put('eT' + khu, x, y); continue; }
+  const bt = blink * 3 & 1;
+  nenTinh(T); g.drawImage(nen, ox - vien * T, oy - vien * T, nen.width * Z, nen.height * Z);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { // sàn có chuyển động
+    const i = y * w + x, c = S.g[i], k = S.f[i]; if (!k && c !== LAVA && c !== ROCK) continue;
     if (c === LAVA || c === ROCK && S.fall[i] === 3) { put('lava' + khu + bt, x, y); if (y && S.g[i - w] !== LAVA) put('song' + khu + bt, x, y); continue; }
-    put(k === ICE ? 'ice' : 'floor' + khu + hash(x, y), x, y); if (y && solid(S.g[i - w])) put('shade', x, y);
     if (k === 49 || k === 50) put((k === 49 ? 'plate' : 'plate2') + (i === S.p.y * w + S.p.x || c === ROCK || c === GEM ? 'on' : ''), x, y); else if (k === 33) put('save' + (S.seen[i] ? 1 + (blink * 5 & 1) : 0), x, y); else if (k === 88) put('spike' + khu + chong(S.t), x, y); else if (k && k !== ICE && c === EMPTY) put('slot', x, y);
   }
   for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) { // đồ vật
-    if (x < 0 || y < 0 || x >= w || y >= h) continue; const i = y * w + x, c = S.g[i]; if (c === EMPTY || c === WALL || c === FAKE || c === RING || c === LAVA) continue;
-    if (c === LEAF) { put('leaf' + khu + hash(x, y), x, y); continue; }
+    if (x < 0 || y < 0 || x >= w || y >= h) continue; const i = y * w + x, c = S.g[i]; if (c === EMPTY || c === WALL || c === FAKE || c === RING || c === LAVA || c === LEAF) continue;
     if (c === ROCK || c === GEM) { let X = x, Y = y, k = S.m[i] ? Math.max(0, S.m[i] - a) / S.len[i] : 0; const q = S.q[i]; if (q === 9) { if (k && !calm.matches) X += (S.t & 1 ? 1 : -1) / 16; } else if (k) { X -= DX[q] * k; Y -= DY[q] * k; }
       if (c === GEM) { put('gem', X, Y); const z = (blink * .6 + x * .37 + y * .21) % 2; if (z < .22) { const s = z < .07 || z > .15 ? 1 : 2, PX = ox + Math.round((X + .3) * T), PY = oy + Math.round((Y + .32) * T); g.fillStyle = '#fff'; g.fillRect(PX - s * Z, PY, (2 * s + 1) * Z, Z); g.fillRect(PX, PY - s * Z, Z, (2 * s + 1) * Z); } }
       else put('rock' + khu + ((Math.round(X * 1.4) % 4 + 4) % 4), X, Y); continue; }
     if (c === RED) put('red', x, y); else if (c === KEY) put('key', x, y); else if (c === POT) put('pot', x, y); else put({ [HOOK]: 'hop2', [COMP]: 'hop3', [CRACK]: 'crack', [DOOR]: 'door', [CHEST]: 'chest', [BOX]: 'box', [EXIT]: 'exit', [GA]: 'gate', [GB]: 'gate', [GQ]: 'gate' }[c], x, y);
   }
-  for (const s of S.snakes) { const b = where(s, a), fr = blink * 6 & 1; if (s.boss) { if (s.safe & 2) continue; const [sx, sy] = IMG[s.k + fr], B = Math.round(T * 1.5), X = ox + Math.round((b.x - .25) * 16) * Z, Y = oy + Math.round((b.y - .5) * 16) * Z; g.save(); g.translate(s.d === 3 ? X + B : X, Y); g.scale(s.d === 3 ? -1 : 1, 1); g.drawImage(atlas, sx, sy, 24, 24, 0, 0, B, B); g.restore(); for (let i = 0; i < s.boss; i++) { g.fillStyle = '#1d1420'; g.fillRect(X + (4 + i * 6) * Z, Y - 5 * Z, 5 * Z, 4 * Z); g.fillStyle = '#e33b3b'; g.fillRect(X + (5 + i * 6) * Z, Y - 4 * Z, 3 * Z, 2 * Z); } } else put((s.k === 'M' ? 'wolf' : 'snake' + khu) + fr, b.x, b.y, s.d === 3 || s.d === 0); }
+  for (const s of S.snakes) { const b = where(s, a), fr = blink * 6 & 1; if (s.boss) { if (s.safe & 2) continue; const [sx, sy] = IMG[s.k + fr], B = Math.round(T * 1.5), X = snap(ox + (b.x - .25) * T), Y = snap(oy + (b.y - .5) * T); g.save(); g.translate(s.d === 3 ? X + B : X, Y); g.scale(s.d === 3 ? -1 : 1, 1); g.drawImage(atlas, sx, sy, 24, 24, 0, 0, B, B); g.restore(); for (let i = 0; i < s.boss; i++) { g.fillStyle = '#1d1420'; g.fillRect(X + (4 + i * 6) * Z, Y - 5 * Z, 5 * Z, 4 * Z); g.fillStyle = '#e33b3b'; g.fillRect(X + (5 + i * 6) * Z, Y - 4 * Z, 3 * Z, 2 * Z); } } else put((s.k === 'M' ? 'wolf' : 'snake' + khu) + fr, b.x, b.y, s.d === 3 || s.d === 0); }
   if (S.dead !== 'rock' && S.dead !== 'lava' && !(S.safe & 2 && !dead)) { // nhân vật
     const p = S.p, n = p.d === 0 ? 'up' : p.d === 2 ? 'down' : 'side', up = (S.p.y - 1) * w + S.p.x, carry = !p.mv && S.g[up] === ROCK && S.fall[up] !== 1, fr = p.mv ? 1 + ((S.t >> 1) & 1) : 0, lean = p.act === 'push' ? DX[p.d] / 16 : 0;
     put(n + fr, me.x + lean, me.y + (carry ? 1 / 16 : 0), p.d === 3); if (carry) put('arms', me.x, me.y);
