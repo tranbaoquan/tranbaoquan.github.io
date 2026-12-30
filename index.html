@@ -60,6 +60,7 @@ footer{margin-top:20px;font-size:20px}
 const phut = n => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
 const GAMES = [
   { ten: 'Casino', link: '/casino/', anh: '/anh/casino.webp', ta: 'Tá lả, sâm, poker, ba cây.' },
+  { ten: 'Fleet Duel', link: '/tau/', anh: '/anh/tau.webp', ta: 'Bắn tàu 2 người, hoặc đấu với máy.', khoa: 'tau-kyluc', diem: n => n + ' ván thắng' },
   { ten: 'Ô Ăn Quan', link: '/quan/', anh: '/anh/quan.webp', ta: '2 người, hoặc đấu với máy.', khoa: 'quan-kyluc', diem: n => n + ' ván thắng' },
   { ten: 'Cá Ngựa', link: '/ngua/', anh: '/anh/ngua.webp', ta: '2-4 người, thiếu thì thêm máy.', khoa: 'ngua-kyluc', diem: n => n + ' ván thắng' },
   { ten: 'Tangerine Trip', link: '/quyt/', anh: '/anh/quyt.webp', ta: 'Lăn quả quýt qua đồi, qua hang. 6 màn.', khoa: 'quyt-kyluc', diem: n => n + ' hoa' },

@@ -2,9 +2,9 @@
    Có mạng thì luôn lấy bản mới, mạng chậm quá 2,5 giây mới dùng bản đã cất.
    Thêm trò mới thì thêm đường dẫn vào đây. Bỏ hẳn một tệp thì đổi KHO để dọn bản cũ. */
 const KHO = 'sanh-1', CHO = 2500;
-const TRANG = ['/', '/casino/', '/sam/', '/poker/', '/bacay/', '/tala/', '/caro/', '/temple/', '/quyt/', '/quan/', '/ngua/', '/vanphong/', '/jewelblocks/', '/flappybird/', '/bxh.js', '/chat.js', '/manifest.webmanifest'];
+const TRANG = ['/', '/casino/', '/sam/', '/poker/', '/bacay/', '/tala/', '/caro/', '/temple/', '/quyt/', '/tau/', '/quan/', '/ngua/', '/vanphong/', '/jewelblocks/', '/flappybird/', '/bxh.js', '/chat.js', '/manifest.webmanifest'];
 const TINH = ['/font/vt323-latin.woff2', '/font/vt323-vietnamese.woff2', '/font/vt323-latin-ext.woff2', '/icon-180.png', '/icon-192.png', '/icon-512.png',
-  '/anh/casino.webp', '/anh/sam.webp', '/anh/poker.webp', '/anh/bacay.webp', '/anh/tala.webp', '/anh/caro.webp', '/anh/temple-2.webp', '/anh/quyt.webp', '/anh/quan.webp', '/anh/ngua.webp', '/anh/vanphong.webp', '/anh/jewelblocks.webp', '/anh/flappybird.webp'];
+  '/anh/casino.webp', '/anh/sam.webp', '/anh/poker.webp', '/anh/bacay.webp', '/anh/tala.webp', '/anh/caro.webp', '/anh/temple-2.webp', '/anh/quyt.webp', '/anh/tau.webp', '/anh/quan.webp', '/anh/ngua.webp', '/anh/vanphong.webp', '/anh/jewelblocks.webp', '/anh/flappybird.webp'];
 
 addEventListener('install', e => {
   skipWaiting();
