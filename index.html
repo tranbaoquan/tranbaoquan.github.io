@@ -22,6 +22,7 @@ img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;borde
 .t{padding:14px 18px 18px;display:grid;gap:4px;flex:1;align-content:start}
 h2{margin:0;font-size:36px;line-height:1;font-weight:400}
 .t p{margin:0;color:#574f66;font-size:21px;line-height:1.15}
+.t .first{color:#9c2430}
 .b{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;align-self:end}
 .go{background:#c8323c;color:#fff;border:3px solid #2f2a3b;padding:5px 20px;font-size:25px}
 footer{margin-top:34px;font-size:20px}
@@ -35,8 +36,9 @@ footer{margin-top:34px;font-size:20px}
     <p>Chọn một trò rồi chơi luôn, không cần cài hay đăng nhập. Điện thoại và máy tính đều được.</p>
   </header>
   <section id="games" aria-label="Danh sách trò chơi"></section>
-  <footer>Kỷ lục chỉ lưu trên máy đang chơi.</footer>
+  <footer>Kỷ lục là của riêng máy này. Đứng đầu là tính trên tất cả mọi người.</footer>
 </main>
+<script src="/bxh.js"></script>
 <script>
 {
 // Thêm trò mới: thêm một dòng vào đây và một ảnh 960x600 vào thư mục anh/
@@ -44,22 +46,24 @@ const phut = n => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart
 const GAMES = [
   { ten: 'Ta La Party', link: '/tala/', anh: 'anh/tala.png', ta: 'Tá lả 2 đến 4 người, mỗi người một máy. Thiếu người thì thêm máy.', khoa: 'tala-kyluc', diem: n => n + ' ván nhất' },
   { ten: 'Caro Duel', link: '/caro/', anh: 'anh/caro.png', ta: 'Hai người, mỗi người một máy. Gửi link là vào đánh.', khoa: 'caro-kyluc', diem: n => n + ' ván thắng' },
-  { ten: 'Office Survivor', link: '/vanphong/', anh: 'anh/vanphong.png', ta: 'Né bug, email, deadline và Sếp. Trụ được bao lâu?', khoa: 'vanphong-kyluc', diem: phut },
-  { ten: 'Jewel Blocks', link: '/jewelblocks/', anh: 'anh/jewelblocks.png', ta: 'Kéo khối đá quý vào bàn, đầy hàng là nổ.', khoa: 'jewel-kyluc', diem: n => n + ' điểm' },
-  { ten: 'Flappy Bird', link: '/flappybird/', anh: 'anh/flappybird.png', ta: 'Chạm để vỗ cánh, lách qua khe ống.', khoa: 'flappy-kyluc', diem: n => n + ' điểm' },
+  { ten: 'Office Survivor', link: '/vanphong/', anh: 'anh/vanphong.png', ta: 'Né bug, email, deadline và Sếp. Trụ được bao lâu?', khoa: 'vanphong-kyluc', bxh: 'vanphong', diem: phut },
+  { ten: 'Jewel Blocks', link: '/jewelblocks/', anh: 'anh/jewelblocks.png', ta: 'Kéo khối đá quý vào bàn, đầy hàng là nổ.', khoa: 'jewel-kyluc', bxh: 'jewel', diem: n => n + ' điểm' },
+  { ten: 'Flappy Bird', link: '/flappybird/', anh: 'anh/flappybird.png', ta: 'Chạm để vỗ cánh, lách qua khe ống.', khoa: 'flappy-kyluc', bxh: 'flappy', diem: n => n + ' điểm' },
 ];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const best = k => { try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } };
+let tops = null;
 function draw() {
   document.getElementById('games').replaceChildren(...GAMES.map(t => {
-    const a = el('a'), img = el('img'), box = el('div', 't'), row = el('div', 'b'), n = best(t.khoa);
+    const a = el('a'), img = el('img'), box = el('div', 't'), row = el('div', 'b'), n = best(t.khoa), first = t.bxh && tops?.[t.bxh]?.[0];
     a.href = t.link; img.src = t.anh; img.alt = 'Cảnh trong trò ' + t.ten; img.width = 960; img.height = 600;
     row.append(el('span', '', n ? 'Kỷ lục: ' + t.diem(n) : 'Chưa chơi lần nào'), el('span', 'go', 'Chơi'));
-    box.append(el('h2', '', t.ten), el('p', '', t.ta), row); a.append(img, box);
+    box.append(el('h2', '', t.ten), el('p', '', t.ta), ...(first ? [el('p', 'first', `Đứng đầu: ${first[0]}, ${t.diem(first[1])}`)] : []), row); a.append(img, box);
     return a;
   }));
 }
 draw();
+if (window.BXH?.on) BXH.top().then(d => { tops = d; draw(); }).catch(() => {});
 addEventListener('pageshow', e => { if (e.persisted) draw(); }); // bấm Quay lại từ trò thì cập nhật kỷ lục
 }
 </script>
