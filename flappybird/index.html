@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Flappy Bird</title>
+<meta name="claude:search" content="A fan-made remake of the classic one-button arcade game Flappy Bird, with Vietnamese text. The player taps, clicks or presses Space to keep a small yellow pixel bird flying through gaps between green pipes, one point per pipe. Pixel art with a blue sky, city skyline and sandy ground, plus medals, a best score, sound and pause.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23f8c52c' d='M1 2h5v4H1z'/%3E%3Cpath fill='%23fff' d='M4 2h2v2H4z'/%3E%3Cpath fill='%23543847' d='M5 2h1v1H5z'/%3E%3Cpath fill='%23f0532d' d='M5 4h3v1H5z'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4ec0ca">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/font/vt323-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/font/vt323-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:VT323;font-display:swap;src:url(/font/vt323-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:VT323;font-display:swap;src:url(/font/vt323-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:VT323;font-display:swap;src:url(/font/vt323-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{color-scheme:light;margin:0;overflow:hidden;background:#4ec0ca;color:#543847;font:22px/1.2 "VT323",ui-monospace,monospace;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer;image-rendering:pixelated}
+#score{position:fixed;top:14px;left:0;right:0;text-align:center;font-size:84px;line-height:1;color:#fff;-webkit-text-stroke:8px #543847;paint-order:stroke fill;pointer-events:none}
+#pause{position:fixed;top:14px;right:16px;width:50px;height:50px;padding:0;display:grid;place-items:center}
+#pause[hidden],#sound[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+button{font:inherit;color:#543847;background:#fff;border:3px solid #543847;min-height:44px;padding:4px 14px;cursor:pointer;box-shadow:0 4px 0 #543847}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #543847}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;padding:18px 20px 22px;text-align:center;background:#ded895;border:4px solid #543847;box-shadow:inset 0 0 0 4px #f3efb8,0 6px 0 #543847}
+#panel.start{top:auto;bottom:5%;transform:translateX(-50%)}
+#panel[hidden]{display:none}
+h1{margin:0 0 4px;font-size:50px;line-height:1;font-weight:400}
+p{margin:0 0 14px}
+dl{display:flex;margin:0 0 16px;justify-content:center;gap:34px}
+dl[hidden]{display:none}
+dt{font-size:20px}dd{margin:0;font-size:52px;line-height:1}
+#go{background:#b8400e;color:#fff;font-size:26px;padding:6px 28px}
+@media(max-height:480px){#score{font-size:44px}#panel{padding:12px 18px}h1{font-size:28px}p{margin-bottom:8px}dl{margin-bottom:8px}dd{font-size:30px}}
+#home{display:block;width:max-content;margin:12px auto -8px;padding:8px 16px;color:#543847;font-size:21px}
+#home[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Màn chơi: chim bay qua khe ống"></canvas>
+<div id="score" hidden>0</div>
+<button id="pause" aria-label="Tạm dừng" hidden><svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path id="icon" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+<section id="panel" class="start" aria-live="polite">
+  <h1 id="title">Flappy Bird</h1>
+  <p id="msg">Chạm, bấm chuột hoặc nhấn Space để vỗ cánh.</p>
+  <dl id="res" hidden><div><dt>Điểm</dt><dd id="now">0</dd></div><div><dt>Kỷ lục</dt><dd id="best">0</dd></div></dl>
+  <div class="row"><button id="go">Bay thôi</button><button id="sound" aria-pressed="true" hidden>Tiếng: bật</button></div>
+  <div id="bxh"></div>
+  <a id="home" href="/">Về sảnh</a>
+</section>
+<script src="/bxh.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const cv = $('c'), g = cv.getContext('2d', { alpha: false });
+const H = 512, GROUND = 400, R = 12, PIPE = 52, GAP = 100, SPACING = 160, SPEED = 120;
+const GRAVITY = 900, FLAP = -276, DT = 1 / 120;
+const INK = '#543847';
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// TOP: phần trời thêm phía trên khi màn hình dọc cao (điện thoại)
+let W = 288, TOP = 0, K = 1, // K: số điểm ảnh thật cho một điểm trong game
+  last = 0, acc = 0, dirty = true, sound = true, audio;
+
+// S là toàn bộ trạng thái ván chơi, dạng JSON thuần để khôi phục được khi trang cập nhật
+let S = { mode: 'start', y: 200, v: 0, x: 0, t: 0, score: 0, best: 0, pipes: [], flap: 9, deadAt: 0, record: false };
+
+const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+S.best = Number(load('flappy-kyluc')) || 0;
+sound = load('flappy-tieng') !== 'tat';
+
+function beep(from, to, len, type = 'sine', vol = .12, wait = 0) {
+  if (!sound) return;
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+    const o = audio.createOscillator(), a = audio.createGain(), t = audio.currentTime + wait;
+    o.type = type;
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + len);
+    a.gain.setValueAtTime(vol, t);
+    a.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(a).connect(audio.destination);
+    o.start(t); o.stop(t + len);
+  } catch {}
+}
+
+/* ---- Luật chơi ---- */
+const birdX = () => Math.min(W * .3, 170);
+
+function addPipe(x) {
+  const prev = S.pipes.at(-1), gap = GAP;
+  const lo = 50 + gap / 2, hi = GROUND - 40 - gap / 2;
+  let mid = lo + Math.random() * (hi - lo);
+  if (prev) mid = Math.max(prev.mid - 140, Math.min(prev.mid + 140, mid));
+  S.pipes.push({ x, mid, gap, done: false });
+}
+
+function start() {
+  Object.assign(S, { mode: 'play', y: 200, v: FLAP, score: 0, pipes: [], flap: 0, record: false });
+  addPipe(Math.max(W, birdX() + 300));
+  ui();
+}
+
+function flap() {
+  if (S.mode === 'dead' && performance.now() - S.deadAt < 500) return;
+  if (S.mode === 'pause') { S.mode = 'play'; ui(); }
+  else if (S.mode !== 'play') start();
+  S.v = FLAP; S.flap = 0;
+  beep(380, 620, .09, 'triangle');
+}
+
+function die() {
+  S.mode = 'dead'; S.deadAt = performance.now();
+  S.record = S.score > S.best;
+  if (S.record) { S.best = S.score; save('flappy-kyluc', S.best); }
+  beep(300, 70, .35, 'sawtooth', .1);
+  ui();
+}
+
+function step() {
+  S.t += DT; S.flap += DT;
+  if (S.mode === 'start') {
+    if (!calm.matches) { S.x += SPEED * DT; S.y = 190 + Math.sin(S.t * 6) * 6; }
+    return;
+  }
+  if (S.mode === 'pause') return;
+  S.v = Math.min(S.v + GRAVITY * DT, 480);
+  S.y += S.v * DT;
+  if (S.mode === 'dead') { if (S.y > GROUND - R) { S.y = GROUND - R; S.v = 0; } return; }
+  if (S.y < R - TOP) { S.y = R - TOP; S.v = 0; }
+
+  const move = SPEED * DT, bx = birdX();
+  S.x += move;
+  for (const p of S.pipes) {
+    p.x -= move;
+    if (!p.done && p.x + PIPE / 2 < bx) {
+      p.done = true; S.score++; $('score').textContent = S.score;
+      beep(880, 900, .08, 'sine', .1); beep(1320, 1340, .12, 'sine', .1, .07);
+    }
+    // Khoảng cách từ tâm chim tới từng đoạn ống
+    const dx = Math.max(p.x - PIPE / 2 - bx, 0, bx - p.x - PIPE / 2);
+    const dTop = Math.max(S.y - (p.mid - p.gap / 2), 0), dBot = Math.max(p.mid + p.gap / 2 - S.y, 0);
+    if (Math.hypot(dx, Math.min(dTop, dBot)) < R - 1) return die();
+  }
+  if (S.pipes[0].x < -PIPE) S.pipes.shift();
+  while (S.pipes.at(-1).x < W + PIPE) addPipe(S.pipes.at(-1).x + SPACING);
+  if (S.y > GROUND - R) { S.y = GROUND - R; die(); }
+}
+
+/* ---- Vẽ ----
+   Hình pixel được vẽ sẵn một lần ra canvas nhỏ, mỗi khung chỉ dán lại.
+   Vị trí làm tròn theo điểm ảnh thật của màn hình nên cuộn mượt. */
+const rnd = n => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
+function sprite(w, h, paint) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const p = c.getContext('2d');
+  paint((color, x, y, bw, bh) => { p.fillStyle = color; p.fillRect(x, y, bw, bh); });
+  return c;
+}
+const px = v => Math.round(v * K);
+// Dán hình vào khung game, mép luôn trùng điểm ảnh thật để không hở kẽ
+function paste(img, x, y, w = img.width, h = img.height) {
+  const l = px(x), t = px(y + TOP);
+  g.drawImage(img, l, t, px(x + w) - l, px(y + h + TOP) - t);
+}
+function fill(c, y, h) { const t = px(y + TOP); g.fillStyle = c; g.fillRect(0, t, cv.width, px(y + h + TOP) - t); }
+
+const BIRD = [
+  '     kkkkkkk     ',
+  '   kklllkwwwk    ',
+  '  klyyyykwwwwk   ',
+  ' kyyyyyykwwkwk   ',
+  ' kyyyyyykwwkwk   ',
+  'kyyyyyyyykwwwk   ',
+  'kyyyyyyyyykkkkkk ',
+  'kyyyyyyyykrrrrrrk',
+  ' kooyyyyykkkkkkk ',
+  ' koooooookrrrrk  ',
+  '  kkooooookkkk   ',
+  '    kkkkkk       '];
+const WING = [' kkkk ', 'kwwwwk', 'kwwwlk', ' kkkk '];
+const INKS = { k: INK, y: '#f8c52c', l: '#fbe98a', o: '#e8862a', w: '#ffffff', r: '#f0532d' };
+const birds = [2, 4, 6].map(wy => sprite(36, 26, box => { // ba khung hình vỗ cánh
+  const put = (rows, oy) => rows.forEach((row, y) => [...row].forEach((ch, x) => { if (INKS[ch]) box(INKS[ch], x * 2, (y + oy) * 2, 2, 2); }));
+  put(BIRD, 0); put(WING, wy);
+}));
+
+const LOOP = 1320, SKY = 124; // chiều dài nền lặp lại, chia hết cho 24, 22 và 20
+const city = sprite(LOOP, SKY, box => {
+  const row = (gap, seed, paint) => { // vẽ dư một ô hai đầu để nối liền mạch
+    const n = LOOP / gap;
+    for (let i = -1; i <= n; i++) paint(i * gap, rnd((i + n) % n + seed));
+  };
+  row(24, 0, (x, r) => { const h = 26 + Math.floor(r * 7) * 4; box('#e9fcd9', x - 4, SKY - 58 - h, 32, 200); box('#e9fcd9', x + 4, SKY - 64 - h, 16, 10); });
+  row(22, 50, (x, r) => {
+    const h = 44 + Math.floor(r * 9) * 4;
+    box('#a3dcc9', x, SKY - h, 18, h); box('#d3f3dc', x + 2, SKY - h + 2, 14, h);
+    for (let y = SKY - h + 6; y < SKY - 24; y += 8) { box('#a3dcc9', x + 4, y, 3, 4); box('#a3dcc9', x + 11, y, 3, 4); }
+  });
+  row(20, 90, (x, r) => {
+    const h = 18 + Math.floor(r * 4) * 3;
+    box('#5ec85a', x + 4, SKY - h - 4, 14, 8); box('#5ec85a', x - 1, SKY - h, 24, h); box('#83e07a', x + 4, SKY - h - 4, 14, 2);
+  });
+});
+
+const TURF = 1316; // chia hết cho 14
+const turf = sprite(TURF, 18, box => {
+  box('#73bf2e', 0, 0, TURF, 18); box(INK, 0, 0, TURF, 2);
+  for (let x = -14; x < TURF + 14; x += 14) for (let k = 0; k < 6; k++) box('#9ce659', x + 6 - k, 2 + k * 2, 7, 2);
+  box('#558022', 0, 14, TURF, 2); box('#d0a849', 0, 16, TURF, 2);
+});
+
+const shade = (box, l, w, y, h) => {
+  box('#73bf2e', l + 2, y, w - 4, h); box('#9ce659', l + 4, y, 8, h);
+  box('#e4fd8b', l + 6, y, 3, h); box('#558022', l + w - 10, y, 8, h);
+};
+const tube = sprite(PIPE, 1, box => { box(INK, 2, 0, PIPE - 4, 1); shade(box, 2, PIPE - 4, 0, 1); });
+const lip = sprite(PIPE, 24, box => { box(INK, 0, 0, PIPE, 24); shade(box, 0, PIPE, 2, 20); });
+
+function bird(ahead) {
+  const flying = S.mode !== 'dead' && !calm.matches;
+  const img = birds[flying ? [0, 1, 2, 1][Math.floor(S.t * 12) % 4] : 1];
+  const a = S.mode === 'start' ? 0 : S.mode === 'dead' ? Math.PI / 2 : S.v < 120 ? -.35 : Math.min(Math.PI / 2, -.35 + (S.v - 120) / 150);
+  g.save(); g.translate(px(birdX()), px(S.y + ahead + TOP)); g.rotate(a); g.scale(K, K);
+  g.drawImage(img, -17, -12); g.restore();
+}
+
+function draw() {
+  // Bù phần thời gian lẻ giữa hai bước tính để chuyển động đều ở mọi tần số quét
+  const play = S.mode === 'play', dx = play || (S.mode === 'start' && !calm.matches) ? SPEED * acc : 0;
+  const x = S.x + dx, far = x * .15 % LOOP, near = x % TURF;
+  g.imageSmoothingEnabled = false;
+  fill('#4ec0ca', -TOP, GROUND + TOP);
+  for (let i = -far; i < W; i += LOOP) paste(city, i, GROUND - SKY);
+  for (const p of S.pipes) {
+    const l = p.x - PIPE / 2 - dx, top = p.mid - p.gap / 2, bot = p.mid + p.gap / 2;
+    if (l > W || l < -PIPE) continue;
+    paste(tube, l, -TOP, PIPE, top + TOP); paste(lip, l, top - 24);
+    paste(tube, l, bot, PIPE, GROUND - bot); paste(lip, l, bot);
+  }
+  fill('#ded895', GROUND, cv.height);
+  for (let i = -near; i < W; i += TURF) paste(turf, i, GROUND);
+  bird(play || S.mode === 'dead' ? Math.min(S.v * acc, Math.max(0, GROUND - R - S.y)) : 0);
+}
+
+/* ---- Giao diện ---- */
+function verdict(n) {
+  if (S.record && n > 0) return 'Kỷ lục mới! Giỏi quá!';
+  if (n >= 40) return 'Huy chương bạch kim!';
+  if (n >= 30) return 'Huy chương vàng!';
+  if (n >= 20) return 'Huy chương bạc!';
+  if (n >= 10) return 'Huy chương đồng!';
+  return n ? 'Đủ 10 điểm là có huy chương đồng.' : 'Ống đầu tiên bao giờ cũng khó nhất.';
+}
+function ui() {
+  const m = S.mode; dirty = true;
+  $('panel').hidden = m === 'play';
+  $('panel').className = m === 'start' ? 'start' : '';
+  $('score').hidden = m === 'start' || m === 'dead';
+  $('score').textContent = S.score;
+  $('pause').hidden = m !== 'play' && m !== 'pause';
+  $('pause').setAttribute('aria-label', m === 'pause' ? 'Chơi tiếp' : 'Tạm dừng');
+  $('icon').setAttribute('d', m === 'pause' ? 'M4 2h2v1h2v1h2v1h2v2h1v2h-1v2h-2v1H8v1H6v1H4z' : 'M3 2h4v12H3zM9 2h4v12H9z');
+  $('sound').hidden = m !== 'pause';
+  $('res').hidden = m !== 'dead';
+  $('now').textContent = S.score; $('best').textContent = S.best;
+  if (m === 'dead') { $('title').textContent = 'Game over'; $('msg').textContent = verdict(S.score); $('go').textContent = 'Bay lại'; }
+  if (m === 'pause') { $('title').textContent = 'Tạm dừng'; $('msg').textContent = 'Chạm hoặc nhấn Space để bay tiếp.'; $('go').textContent = 'Bay tiếp'; }
+  $('sound').textContent = sound ? 'Tiếng: bật' : 'Tiếng: tắt';
+  $('sound').setAttribute('aria-pressed', sound);
+  window.BXH?.panel($('bxh'), 'flappy', m, S.score);
+}
+const pause = () => { if (S.mode === 'play') { S.mode = 'pause'; ui(); } };
+
+cv.addEventListener('pointerdown', e => { e.preventDefault(); window.focus(); flap(); });
+$('go').addEventListener('click', e => { e.currentTarget.blur(); flap(); });
+$('pause').addEventListener('click', e => { e.currentTarget.blur(); S.mode === 'pause' ? flap() : pause(); });
+$('sound').addEventListener('click', e => { e.currentTarget.blur(); sound = !sound; save('flappy-tieng', sound ? 'bat' : 'tat'); ui(); });
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const onButton = e.target.closest?.('button');
+  if (['Space', 'ArrowUp', 'KeyW'].includes(e.code) && !onButton) { e.preventDefault(); if (!e.repeat) flap(); }
+  else if (e.code === 'KeyP' && !e.repeat) S.mode === 'pause' ? flap() : pause();
+  else if (e.code === 'KeyM' && !e.repeat) $('sound').click();
+});
+addEventListener('pointerup', () => { if (audio?.state === 'suspended') audio.resume().catch(() => {}); }); // iPhone chỉ cho bật tiếng khi nhấc tay
+addEventListener('blur', pause);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+function size() {
+  const iw = Math.max(1, innerWidth), ih = Math.max(1, innerHeight);
+  const full = Math.max(H, Math.ceil(288 * ih / iw)); // luôn thấy ít nhất 288 điểm ngang
+  W = full * iw / ih; TOP = Math.floor((full - H) * .6);
+  const r = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(iw * r); cv.height = Math.round(ih * r); K = cv.height / full;
+  draw();
+}
+function frame(now) {
+  const dt = Math.max(0, Math.min((now - last) / 1000, .05)); last = now;
+  // Tạm dừng hay chim đã nằm đất thì không vẽ lại, đỡ tốn pin
+  if (S.mode !== 'pause' && !(S.mode === 'dead' && S.y >= GROUND - R)) { acc += dt; dirty = true; }
+  while (acc >= DT) { step(); acc -= DT; }
+  if (dirty) { dirty = false; draw(); }
+  requestAnimationFrame(frame);
+}
+function boot(d) {
+  if (d && d.S) { S = { ...S, ...d.S, deadAt: 0 }; if (S.mode === 'play') S.mode = 'pause'; }
+  addEventListener('resize', size);
+  size(); ui();
+  last = performance.now(); requestAnimationFrame(frame);
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ S }));
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script>
+<script>addEventListener('load', () => navigator.serviceWorker?.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>

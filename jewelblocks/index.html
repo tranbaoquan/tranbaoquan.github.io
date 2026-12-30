@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Jewel Blocks</title>
+<meta name="description" content="Kéo khối đá quý vào bàn 8x8, đầy hàng hoặc cột thì nổ. Chơi trên điện thoại và máy tính.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%235a1530' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23ffc83d' d='M4 1l3 3-3 3-3-3z'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#5a1530">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/font/vt323-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/font/vt323-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:VT323;font-display:swap;src:url(/font/vt323-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:VT323;font-display:swap;src:url(/font/vt323-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:VT323;font-display:swap;src:url(/font/vt323-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none}
+body{color-scheme:dark;margin:0;overflow:hidden;background:#5a1530;color:#fff3dc;font:22px/1.2 "VT323",ui-monospace,monospace;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;top:10px;left:16px;right:80px;display:flex;align-items:baseline;gap:18px;pointer-events:none}
+#score{font-size:60px;line-height:1;color:#ffc83d}
+button,#home{font:inherit;color:#2c0a18;background:#fff3dc;border:3px solid #2c0a18;min-height:44px;padding:4px 14px;cursor:pointer;box-shadow:0 4px 0 #2c0a18}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #2c0a18}
+button:focus-visible,#home:focus-visible{outline:3px solid #ffc83d;outline-offset:3px}
+#pause{position:fixed;top:12px;right:16px;width:50px;height:50px;padding:0;display:grid;place-items:center}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(350px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;padding:18px 20px 22px;text-align:center;color:#2c0a18;background:#fff3dc;border:4px solid #2c0a18;box-shadow:0 6px 0 #2c0a18}
+#panel[hidden],#pause[hidden],button[hidden],dl[hidden]{display:none}
+h1{margin:0 0 6px;font-size:48px;line-height:1;font-weight:400}
+p{margin:0 0 14px}
+dl{display:flex;margin:0 0 16px;justify-content:center;gap:34px}
+dt{font-size:20px}dd{margin:0;font-size:46px;line-height:1}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#go{background:#c8323c;color:#fff;font-size:26px;padding:4px 26px}
+#home{display:block;width:max-content;min-height:0;margin:12px auto -8px;padding:8px 16px;background:none;border:0;box-shadow:none;font-size:21px}
+@media(max-height:480px){#score{font-size:44px}h1{font-size:34px}p,dl{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Bàn xếp đá quý 8 nhân 8"></canvas>
+<div id="hud"><span id="score">0</span><span id="best"></span></div>
+<button id="pause" aria-label="Tạm dừng" hidden><svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path id="icon" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+<section id="panel" aria-live="polite">
+  <h1 id="title">Jewel Blocks</h1>
+  <p id="msg">Kéo khối đá quý thả vào bàn. Đầy một hàng hoặc một cột thì nổ. Hết chỗ đặt là thua.</p>
+  <dl id="res" hidden><div><dt>Điểm</dt><dd id="rs"></dd></div><div><dt>Kỷ lục</dt><dd id="rb"></dd></div></dl>
+  <div class="row"><button id="go">Chơi</button><button id="fresh" hidden>Ván mới</button><button id="sound" hidden></button></div>
+  <div id="bxh"></div>
+  <a id="home" href="/">Về sảnh</a>
+</section>
+<script src="/bxh.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const cv = $('c'), g = cv.getContext('2d', { alpha: false });
+const N = 8, TAU = Math.PI * 2;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const save = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+let best = Number(load('jewel-kyluc')) || 0, sound = load('jewel-tieng') !== 'tat', audio;
+let mode = 'start', drag = null, dirty = true, last = 0, overAt = 0, sure = 0, record = false;
+let fx = []; // hiệu ứng đang chạy: đá nổ, chữ bay, khối bay về chỗ
+const L = {}; // vị trí bàn và khay, tính lại khi đổi cỡ màn hình
+
+/* ---- Các khối ---- */
+const BASE = [ // [hình, độ hay gặp]
+  ['1', 2], ['11', 3], ['111', 4], ['1111', 3], ['11111', 2], ['11/11', 5], ['111/111', 3], ['111/111/111', 2],
+  ['10/11', 4], ['100/111', 4], ['001/111', 4], ['010/111', 4], ['110/011', 3], ['011/110', 3], ['100/100/111', 3], ['10/01', 1]];
+const turn = m => m[0].map((_, x) => m.map(r => r[x]).reverse());
+const SHAPES = [];
+for (const [s, w] of BASE) {
+  let m = s.split('/').map(r => [...r].map(Number)); const seen = new Map();
+  for (let i = 0; i < 4; i++) { seen.set(JSON.stringify(m), m); m = turn(m); }
+  for (const v of seen.values()) SHAPES.push({ m: v, w: w / seen.size });
+}
+const TOTAL = SHAPES.reduce((a, s) => a + s.w, 0);
+function randomPiece() {
+  let r = Math.random() * TOTAL, i = 0;
+  while (i < SHAPES.length - 1 && (r -= SHAPES[i].w) > 0) i++;
+  return { m: SHAPES[i].m, c: 1 + Math.floor(Math.random() * 7) };
+}
+const cells = m => m.flatMap((r, y) => r.flatMap((v, x) => v ? [[x, y]] : []));
+
+/* ---- Luật chơi ---- */
+let S;
+const blank = () => ({ b: Array(N * N).fill(0), hand: [], score: 0, combo: 0, miss: 0 });
+const fits = (b, m, x, y) => x >= 0 && y >= 0 && x + m[0].length <= N && y + m.length <= N && cells(m).every(([i, j]) => !b[(y + j) * N + x + i]);
+const spots = (b, m) => { const o = []; for (let y = 0; y <= N - m.length; y++) for (let x = 0; x <= N - m[0].length; x++) if (fits(b, m, x, y)) o.push([x, y]); return o; };
+function fullLines(b) {
+  const rows = [], cols = [];
+  for (let i = 0; i < N; i++) {
+    let r = true, c = true;
+    for (let j = 0; j < N; j++) { r &&= b[i * N + j] > 0; c &&= b[j * N + i] > 0; }
+    if (r) rows.push(i); if (c) cols.push(i);
+  }
+  return { rows, cols, hit: k => rows.includes(Math.floor(k / N)) || cols.includes(k % N) };
+}
+function lay(b, m, c, x, y) { const n = b.slice(); for (const [i, j] of cells(m)) n[(y + j) * N + x + i] = c; return n; }
+function sweep(b) { const f = fullLines(b); return f.rows.length + f.cols.length ? b.map((v, k) => f.hit(k) ? 0 : v) : b; }
+function solvable(b, hand, fuel) { // có thứ tự nào đặt được cả ba khối không
+  if (!hand.length) return true;
+  for (let i = 0; i < hand.length; i++) for (const [x, y] of spots(b, hand[i].m)) {
+    if (--fuel.n < 0) return false;
+    if (solvable(sweep(lay(b, hand[i].m, 1, x, y)), hand.filter((_, k) => k !== i), fuel)) return true;
+  }
+  return false;
+}
+function deal() {
+  // Đầu ván luôn phát bộ đặt được hết; điểm càng cao càng hay gặp bộ khó, nhưng luôn đặt được ít nhất một khối
+  const kind = Math.random() < Math.max(.35, 1 - S.score / 6000);
+  let ok = null;
+  for (let t = 0; t < 60; t++) {
+    const h = [randomPiece(), randomPiece(), randomPiece()];
+    if (!h.some(p => spots(S.b, p.m).length)) continue;
+    ok = h;
+    if (!kind || solvable(S.b, h, { n: 1500 })) break;
+  }
+  S.hand = ok || [randomPiece(), { m: [[1]], c: 1 + Math.floor(Math.random() * 7) }, randomPiece()];
+}
+const stuck = () => !S.hand.some(p => p && spots(S.b, p.m).length);
+const LINE = [0, 10, 30, 60, 100, 150, 210];
+
+function place(i, x, y) {
+  const p = S.hand[i];
+  if (mode !== 'play' || !p || !fits(S.b, p.m, x, y)) return false;
+  S.b = lay(S.b, p.m, p.c, x, y); S.hand[i] = null;
+  const size = cells(p.m).length, f = fullLines(S.b), n = f.rows.length + f.cols.length;
+  let gain = size;
+  if (n) {
+    S.combo++; S.miss = 0;
+    gain += LINE[Math.min(n, 6)] * S.combo;
+    S.b.forEach((v, k) => {
+      if (!f.hit(k)) return;
+      const cx = k % N, cy = Math.floor(k / N), far = Math.abs(cx - x) + Math.abs(cy - y);
+      fx.push({ kind: 'gem', c: v, x: cx, y: cy, t: 0, wait: far * .022, len: .3 });
+      if (!calm.matches) for (let q = 0; q < 2; q++) fx.push({ kind: 'bit', c: v, x: cx + .5, y: cy + .5, vx: (Math.random() - .5) * 9, vy: -Math.random() * 6, t: 0, wait: far * .022, len: .55 });
+    });
+    S.b = S.b.map((v, k) => f.hit(k) ? 0 : v);
+    const clean = S.b.every(v => !v); if (clean) gain += 200;
+    const word = clean ? 'Sạch bàn! +200' : S.combo > 1 ? `Liên tiếp x${S.combo}` : n > 1 ? `${n} hàng!` : '';
+    fx.push({ kind: 'text', text: '+' + gain, x: x + p.m[0].length / 2, y: y + p.m.length / 2, t: 0, wait: 0, len: 1, size: .95 });
+    if (word) fx.push({ kind: 'text', text: word, x: N / 2, y: 2.4, t: 0, wait: .08, len: 1.2, size: 1.15 });
+    for (let q = 0; q < Math.min(n + 1, 4); q++) beep(440 * 1.19 ** (q * 2 + Math.min(S.combo, 7)), .14, 'triangle', .09, q * .06);
+    try { navigator.vibrate?.(n > 1 ? 30 : 15); } catch {}
+  } else {
+    if (++S.miss >= 3) S.combo = 0;
+    beep(190, .07, 'square', .035);
+  }
+  S.score += gain;
+  if (S.score > best) { best = S.score; record = true; save('jewel-kyluc', best); }
+  if (S.hand.every(h => !h)) deal();
+  if (stuck()) { mode = 'over'; overAt = performance.now(); save('jewel-van', null); beep(300, .6, 'sawtooth', .07, .15, 70); }
+  else keep();
+  hud(); dirty = true;
+  return true;
+}
+const keep = () => save('jewel-van', JSON.stringify(S));
+function restore() {
+  try {
+    const o = JSON.parse(load('jewel-van'));
+    const good = p => p === null || (p.c >= 1 && p.c <= 7 && Array.isArray(p.m) && SHAPES.some(s => JSON.stringify(s.m) === JSON.stringify(p.m)));
+    if (o && Array.isArray(o.b) && o.b.length === N * N && o.b.every(v => Number.isInteger(v) && v >= 0 && v <= 7) && o.hand.length === 3 && o.hand.every(good) && o.hand.some(Boolean) && Number.isFinite(o.score)) return { ...blank(), ...o };
+  } catch {}
+  return null;
+}
+function newGame() { S = blank(); record = false; fx = []; drag = null; deal(); keep(); mode = 'play'; ui(); beep(330, .15, 'triangle', .07, 0, 660); }
+
+function beep(f, len, type, vol, wait = 0, to = f) {
+  if (!sound) return;
+  try {
+    audio ??= new AudioContext();
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+    const o = audio.createOscillator(), a = audio.createGain(), t = audio.currentTime + wait;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+    a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(a).connect(audio.destination); o.start(t); o.stop(t + len);
+  } catch {}
+}
+
+/* ---- Vẽ ---- */
+const COLOR = [null, ['#ff8a93', '#e0263c', '#8f1023'], ['#8fd0ff', '#1f7fe0', '#0e3f8c'], ['#a5f0b4', '#1fa851', '#0c5c2b'], ['#ffeaa0', '#f2ac18', '#9c5f05'], ['#dcb0ff', '#9040d8', '#4c1786'], ['#ffc69a', '#ee6a1c', '#8f3506'], ['#a8f4f0', '#17a6ac', '#08595f']];
+const SIDES = [0, 4, 6, 3, 4, 8, 5, 24]; // mỗi màu một kiểu cắt, để không chỉ phân biệt bằng màu
+const gems = new Map();
+function gem(c, s) {
+  const key = c + '|' + s; let img = gems.get(key);
+  if (img) return img;
+  img = document.createElement('canvas'); img.width = img.height = s;
+  const p = img.getContext('2d'), [hi, mid, lo] = c === 8 ? ['#8d7a80', '#6d5b62', '#4a3b41'] : COLOR[c], e = s * .16;
+  const poly = (pts, col) => { p.fillStyle = col; p.beginPath(); pts.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.fill(); };
+  p.beginPath(); p.roundRect(s * .03, s * .03, s * .94, s * .94, s * .13); p.clip();
+  p.fillStyle = mid; p.fillRect(0, 0, s, s);
+  poly([[0, 0], [s, 0], [s - e, e], [e, e]], hi); poly([[0, s], [s, s], [s - e, s - e], [e, s - e]], lo);
+  p.globalAlpha = .45; poly([[0, 0], [e, e], [e, s - e], [0, s]], hi); poly([[s, 0], [s - e, e], [s - e, s - e], [s, s]], lo); p.globalAlpha = 1;
+  if (c < 8) {
+    const n = SIDES[c], r = s * (n === 3 ? .3 : .26), a0 = c === 1 ? TAU / 8 : -TAU / 4, m = s / 2, my = n === 3 ? s * .54 : m;
+    const at = i => [m + Math.cos(a0 + i * TAU / n) * r, my + Math.sin(a0 + i * TAU / n) * r];
+    for (let i = 0; i < n; i++) { const up = Math.sin(a0 + (i + .5) * TAU / n); p.globalAlpha = .3 + Math.abs(up) * .55; poly([[m, my], at(i), at(i + 1)], up < 0 ? hi : lo); }
+    p.globalAlpha = .9; p.fillStyle = '#fff'; p.fillRect(s * .2, s * .2, s * .11, s * .06); p.fillRect(s * .2, s * .2, s * .06, s * .11);
+  }
+  gems.set(key, img); return img;
+}
+function shape(m, c, x, y, s, alpha = 1) { // x, y, s tính theo điểm ảnh thật
+  g.globalAlpha = alpha; const img = gem(c, Math.round(s));
+  for (const [i, j] of cells(m)) g.drawImage(img, Math.round(x + i * s), Math.round(y + j * s));
+  g.globalAlpha = 1;
+}
+function slot(i) { // tâm ô khay thứ i
+  return L.side ? [L.tx + L.tw / 2, L.ty + L.th * (i + .5) / 3] : [L.tx + L.tw * (i + .5) / 3, L.ty + L.th / 2];
+}
+function target() { // khối đang kéo sẽ rơi vào ô nào: ô gần nhất còn đặt được
+  if (!drag) return null;
+  const m = S.hand[drag.i].m, fx0 = (drag.x - L.x) / L.s, fy0 = (drag.y - L.y) / L.s;
+  if (fx0 < -1.2 || fy0 < -1.2 || fx0 + m[0].length > N + 1.2 || fy0 + m.length > N + 1.2) return null;
+  let out = null, near = 1.05;
+  for (const [x, y] of spots(S.b, m)) { const d = Math.hypot(x - fx0, y - fy0); if (d < near) { near = d; out = [x, y]; } }
+  return out;
+}
+function draw(now) {
+  const { s, x: bx, y: by } = L;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = '#5a1530'; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#2c0a18'; g.fillRect(bx - L.p, by - L.p, s * N + L.p * 2, s * N + L.p * 2);
+  g.fillStyle = '#ffc83d'; g.fillRect(bx - L.p, by - L.p, s * N + L.p * 2, Math.max(1, L.p * .3)); // viền vàng của hộp nữ trang
+  const gap = Math.max(1, Math.round(s * .03));
+  g.fillStyle = '#451024';
+  for (let k = 0; k < N * N; k++) g.fillRect(bx + k % N * s + gap, by + Math.floor(k / N) * s + gap, s - gap * 2, s - gap * 2);
+
+  const to = target(), p = drag && S.hand[drag.i];
+  let f = null; if (to) f = fullLines(lay(S.b, p.m, p.c, ...to));
+  const gray = mode === 'over' || mode === 'dead' ? (now - overAt) / 700 * N : 0;
+  S.b.forEach((v, k) => {
+    if (!v) return;
+    const x = k % N, y = Math.floor(k / N);
+    g.drawImage(gem(N - y <= gray ? 8 : f?.hit(k) ? p.c : v, s), bx + x * s, by + y * s);
+  });
+  if (to) {
+    shape(p.m, p.c, bx + to[0] * s, by + to[1] * s, s, .5);
+    g.fillStyle = 'rgba(255,243,220,.3)'; // hàng sắp nổ sáng lên
+    for (const r of f.rows) g.fillRect(bx, by + r * s, s * N, s);
+    for (const c of f.cols) g.fillRect(bx + c * s, by, s, s * N);
+  }
+  // Khay
+  S.hand.forEach((h, i) => {
+    if (!h || drag?.i === i || fx.some(e => e.kind === 'back' && e.i === i)) return;
+    const [cx, cy] = slot(i), z = L.small;
+    shape(h.m, h.c, cx - h.m[0].length * z / 2, cy - h.m.length * z / 2, z, mode === 'play' && !spots(S.b, h.m).length ? .35 : 1);
+  });
+  for (const e of fx) {
+    const t = Math.max(0, Math.min(1, (e.t - e.wait) / e.len));
+    if (e.kind === 'gem') {
+      const z = s * (1 - t * t), cx = bx + (e.x + .5) * s, cy = by + (e.y + .5) * s;
+      if (z > 1) { g.drawImage(gem(e.c, s), cx - z / 2, cy - z / 2, z, z); g.globalAlpha = Math.sin(Math.min(1, t * 2) * Math.PI) * .85; g.fillStyle = '#fff'; g.fillRect(cx - z / 2, cy - z / 2, z, z); g.globalAlpha = 1; }
+    } else if (e.kind === 'bit' && t > 0) {
+      const u = t * e.len; g.globalAlpha = 1 - t; g.fillStyle = COLOR[e.c][0]; const z = s * .13;
+      g.fillRect(bx + (e.x + e.vx * u) * s, by + (e.y + e.vy * u + 12 * u * u) * s, z, z); g.globalAlpha = 1;
+    } else if (e.kind === 'back') {
+      const [cx, cy] = slot(e.i), q = 1 - (1 - t) ** 3, z = s + (L.small - s) * q, h = e.p;
+      shape(h.m, h.c, e.x + (cx - h.m[0].length * L.small / 2 - e.x) * q, e.y + (cy - h.m.length * L.small / 2 - e.y) * q, z);
+    }
+  }
+  if (drag) shape(p.m, p.c, drag.x, drag.y, s);
+  for (const e of fx) if (e.kind === 'text' && e.t > e.wait) {
+    const t = (e.t - e.wait) / e.len; g.globalAlpha = t > .7 ? (1 - t) / .3 : 1;
+    g.font = `${Math.round(s * e.size)}px VT323, monospace`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = s * .16;
+    const half = g.measureText(e.text).width / 2, x = Math.max(bx + half, Math.min(bx + s * N - half, bx + e.x * s)), y = by + (e.y - t * .8) * s;
+    g.strokeStyle = '#2c0a18'; g.strokeText(e.text, x, y); g.fillStyle = '#ffc83d'; g.fillText(e.text, x, y); g.globalAlpha = 1;
+  }
+}
+
+/* ---- Giao diện ---- */
+function hud() { $('score').textContent = S.score; $('best').textContent = best ? 'Kỷ lục ' + best : ''; }
+function ui() {
+  $('panel').hidden = mode === 'play' || mode === 'over';
+  $('pause').hidden = mode !== 'play' && mode !== 'pause';
+  $('pause').setAttribute('aria-label', mode === 'pause' ? 'Chơi tiếp' : 'Tạm dừng');
+  $('icon').setAttribute('d', mode === 'pause' ? 'M4 2h2v1h2v1h2v1h2v2h1v2h-1v2h-2v1H8v1H6v1H4z' : 'M3 2h4v12H3zM9 2h4v12H9z');
+  const saved = mode === 'start' && S.score > 0;
+  if (mode === 'pause') { $('title').textContent = 'Tạm dừng'; $('msg').textContent = 'Cứ thong thả, trò này không tính giờ.'; }
+  if (mode === 'dead') { $('title').textContent = record ? 'Kỷ lục mới!' : 'Hết chỗ rồi'; $('msg').textContent = 'Không còn ô nào đặt vừa khối trong khay.'; }
+  $('go').textContent = mode === 'dead' ? 'Ván mới' : mode === 'pause' || saved ? 'Chơi tiếp' : 'Chơi';
+  $('fresh').hidden = mode !== 'pause' && !saved; $('fresh').textContent = 'Ván mới'; sure = 0;
+  $('sound').hidden = mode !== 'pause'; $('sound').textContent = sound ? 'Tiếng: bật' : 'Tiếng: tắt';
+  $('res').hidden = mode !== 'dead'; $('rs').textContent = S.score; $('rb').textContent = best;
+  window.BXH?.panel($('bxh'), 'jewel', mode, S.score);
+  hud(); dirty = true;
+}
+function resume() { mode = 'play'; ui(); }
+$('go').addEventListener('click', e => { e.currentTarget.blur(); mode === 'dead' ? newGame() : resume(); });
+$('fresh').addEventListener('click', e => { if (sure++) { e.currentTarget.blur(); newGame(); } else e.currentTarget.textContent = 'Bỏ ván này? Bấm lại'; });
+$('pause').addEventListener('click', e => { e.currentTarget.blur(); if (mode === 'pause') resume(); else if (mode === 'play') { drop(false); mode = 'pause'; ui(); } });
+$('sound').addEventListener('click', () => { sound = !sound; save('jewel-tieng', sound ? 'bat' : 'tat'); $('sound').textContent = sound ? 'Tiếng: bật' : 'Tiếng: tắt'; });
+addEventListener('keydown', e => { if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat && !$('pause').hidden) $('pause').click(); });
+
+/* ---- Kéo thả ---- */
+const GAIN = 1.3; // khối đi xa hơn ngón tay một chút, để đỡ phải với lên hàng trên cùng
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); if (mode !== 'play' || drag) return;
+  const r = L.r, x = e.clientX * r, y = e.clientY * r;
+  let i = -1, near = 1e9;
+  S.hand.forEach((h, k) => { if (!h) return; const [cx, cy] = slot(k), d = Math.hypot(x - cx, y - cy); if (d < near) { near = d; i = k; } });
+  const zone = (L.side ? L.th : L.tw) / 3 * .62; // chạm gần khối là được, không cần trúng
+  if (i < 0 || near > zone) return;
+  const h = S.hand[i], touch = e.pointerType !== 'mouse';
+  drag = { id: e.pointerId, i, touch, px: x, py: y, x: x - h.m[0].length * L.s / 2, y: touch ? y - h.m.length * L.s - 46 * r : y - h.m.length * L.s / 2 };
+  fx = fx.filter(q => !(q.kind === 'back' && q.i === i));
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+  beep(520, .04, 'sine', .04); dirty = true;
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const x = e.clientX * L.r, y = e.clientY * L.r, k = drag.touch ? GAIN : 1;
+  drag.x += (x - drag.px) * k; drag.y += (y - drag.py) * k; drag.px = x; drag.py = y; dirty = true;
+});
+function drop(ok) {
+  if (!drag) return;
+  const d = drag, to = ok ? target() : null; drag = null; dirty = true;
+  if (to) place(d.i, ...to); else fx.push({ kind: 'back', i: d.i, p: S.hand[d.i], x: d.x, y: d.y, t: 0, wait: 0, len: calm.matches ? .01 : .2 });
+}
+cv.addEventListener('pointerup', e => { if (drag?.id === e.pointerId) drop(true); });
+cv.addEventListener('pointercancel', e => { if (drag?.id === e.pointerId) drop(false); });
+for (const n of ['touchstart', 'touchmove']) cv.addEventListener(n, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+addEventListener('pointerup', () => { if (audio && audio.state !== 'running') audio.resume().catch(() => {}); });
+addEventListener('contextmenu', e => e.preventDefault());
+
+function size() {
+  const iw = Math.max(1, innerWidth), ih = Math.max(1, innerHeight), r = Math.min(devicePixelRatio || 1, 3), top = ih < 480 ? 62 : 84;
+  drop(false);
+  cv.width = Math.round(iw * r); cv.height = Math.round(ih * r); L.r = r; L.side = iw > ih * 1.15;
+  const b = L.side ? Math.min(ih - top - 18, iw * .58) : Math.min(iw - 28, (ih - top - 34) / 1.42, 620);
+  L.s = Math.max(8, Math.floor(b * r / N)); const w = L.s * N; L.p = Math.round(7 * r); L.small = Math.round(L.s * (L.side ? .56 : .52));
+  if (L.side) {
+    L.tw = w * .42; L.th = w; L.x = Math.round((cv.width - w - L.tw - 24 * r) / 2); L.y = Math.round(top * r); L.tx = L.x + w + 24 * r; L.ty = L.y;
+  } else {
+    const free = Math.max(0, ih * r - top * r - w * 1.42 - 20 * r);
+    L.x = Math.round((cv.width - w) / 2); L.y = Math.round(top * r + free * .36); L.tx = L.x; L.tw = w; L.th = w * .4; L.ty = L.y + w + 16 * r + free * .24;
+  }
+  gems.clear(); dirty = true;
+}
+function frame(now) {
+  const dt = Math.max(0, Math.min((now - last) / 1000, .05)); last = now;
+  if (fx.length) { for (const e of fx) e.t += dt; fx = fx.filter(e => e.t < e.wait + e.len); dirty = true; }
+  if (mode === 'over') { dirty = true; if (now - overAt > 1300) { mode = 'dead'; ui(); } }
+  if (dirty) { dirty = false; draw(now); } // đứng yên thì không vẽ lại, đỡ tốn pin
+  requestAnimationFrame(frame);
+}
+S = restore(); if (!S) { S = blank(); deal(); }
+addEventListener('resize', size); document.fonts?.ready.then(() => { dirty = true; });
+size(); ui(); last = performance.now(); requestAnimationFrame(frame);
+if (location.protocol === 'file:') window.thu = { get S() { return S; }, set S(v) { S = v; dirty = true; }, get mode() { return mode; }, L, slot, place, spots, newGame, deal, fits, sweep, lay, get drag() { return drag; } };
+}
+</script>
+<script>addEventListener('load', () => navigator.serviceWorker?.register('/sw.js').catch(() => {}));</script>
+</body>
+</html>
