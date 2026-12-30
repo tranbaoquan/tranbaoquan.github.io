@@ -60,7 +60,7 @@ footer{margin-top:20px;font-size:20px}
 // Thêm trò mới: thêm một dòng vào đây và một ảnh webp 960x600 vào thư mục anh/, rồi thêm cả hai vào danh sách trong sw.js
 const phut = n => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
 const GAMES = [
-  { ten: 'Ta La Party', link: '/tala/', anh: '/anh/tala.webp', ta: 'Tá lả 2 đến 4 người, mỗi người một máy.', khoa: 'tala-kyluc', diem: n => n + ' ván nhất' },
+  { ten: 'Casino', link: '/casino/', anh: '/anh/casino.webp', ta: 'Tá lả, sâm, poker và ba cây. Chơi bằng điểm, mỗi người một máy.' },
   { ten: 'Caro Duel', link: '/caro/', anh: '/anh/caro.webp', ta: 'Caro 2 người, mỗi người một máy.', khoa: 'caro-kyluc', diem: n => n + ' ván thắng' },
   { ten: 'Office Survivor', link: '/vanphong/', anh: '/anh/vanphong.webp', ta: 'Né bug, deadline và Sếp càng lâu càng tốt.', khoa: 'vanphong-kyluc', bxh: 'vanphong', diem: phut },
   { ten: 'Jewel Blocks', link: '/jewelblocks/', anh: '/anh/jewelblocks.webp', ta: 'Kéo khối đá quý vào bàn, đầy hàng là nổ.', khoa: 'jewel-kyluc', bxh: 'jewel', diem: n => n + ' điểm' },
@@ -71,7 +71,7 @@ const best = k => { try { return Number(localStorage.getItem(k)) || 0; } catch {
 let tops = null;
 function draw() {
   document.getElementById('games').replaceChildren(...GAMES.map((t, i) => {
-    const a = el('a'), img = el('img'), box = el('div', 't'), n = best(t.khoa), first = t.bxh && tops?.[t.bxh]?.[0];
+    const a = el('a'), img = el('img'), box = el('div', 't'), n = t.khoa ? best(t.khoa) : 0, first = t.bxh && tops?.[t.bxh]?.[0];
     a.href = t.link; if (i > 1) img.loading = 'lazy'; img.src = t.anh; img.alt = 'Cảnh trong trò ' + t.ten; img.width = 960; img.height = 600;
     box.append(el('h2', '', t.ten), el('p', '', t.ta), ...(first ? [el('p', 'first', `Đứng đầu: ${first[0]}, ${t.diem(first[1])}`)] : []), ...(n ? [el('p', 'best', 'Kỷ lục: ' + t.diem(n))] : [])); a.append(img, box);
     return a;
