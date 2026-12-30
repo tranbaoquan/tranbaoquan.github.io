@@ -277,6 +277,7 @@ function ui() {
 }
 const pause = () => { if (S.mode === 'play') { S.mode = 'pause'; ui(); } };
 
+for (const n of ['touchstart', 'touchmove']) cv.addEventListener(n, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // chạm nhanh nhiều lần không bị phóng to
 cv.addEventListener('pointerdown', e => { e.preventDefault(); window.focus(); flap(); });
 $('go').addEventListener('click', e => { e.currentTarget.blur(); flap(); });
 $('pause').addEventListener('click', e => { e.currentTarget.blur(); S.mode === 'pause' ? flap() : pause(); });

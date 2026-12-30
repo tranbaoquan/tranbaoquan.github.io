@@ -361,6 +361,7 @@ const lift = e => {
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 cv.addEventListener('pointerleave', () => { hover = null; paint(); });
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, cam.z * Math.exp(-Math.max(-100, Math.min(100, e.deltaY)) * .0018)); }, { passive: false });
+for (const t of ['touchstart', 'touchmove']) cv.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // chạm nhanh nhiều lần không bị phóng to
 for (const t of ['gesturestart', 'contextmenu']) cv.addEventListener(t, e => e.preventDefault());
 cv.addEventListener('keydown', e => {
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
