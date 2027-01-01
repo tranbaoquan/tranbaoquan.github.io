@@ -164,7 +164,7 @@ function hub(cfg, inbox, onMsg, onReady) {
         if (buf.length < i + n) return;
         const type = buf[0] >> 4, body = buf.subarray(i, i + n); buf = buf.slice(i + n);
         if (type === 2) { if (body[1]) return lost(w); w.send(packet(130, [0, 1, ...str(inbox), 0])); }
-        else if (type === 9) { ready = true; wait = 1000; onReady(); }
+        else if (type === 9) { if (body[2] & 128) return lost(w); ready = true; wait = 1000; onReady(); }
         else if (type === 3) { let m = null; try { m = JSON.parse(dec.decode(body.subarray(2 + (body[0] << 8 | body[1])))); } catch {} if (m && typeof m === 'object') onMsg(m); }
       }
     };
@@ -180,16 +180,18 @@ function hub(cfg, inbox, onMsg, onReady) {
       if (!probe && now - rx > 12000) { if (!ready) return lost(ws); probe = now; ws.send(new Uint8Array([192, 0])); }
     },
     retry() { next = 0; wait = 1000; },
+    reset() { if (ready) { lost(ws); next = 0; } }, // bỏ đường đang mở, nối lại từ đầu
     stop() { dead = true; const w = ws; ws = null; ready = false; try { w?.close(); } catch {} },
   };
 }
 
 /* ---- Phòng chơi ---- */
-let S = fresh(), role = null, code = '', foe = null, hubs = [], up = false, seen = 0, since = 0, met = false, pending = null;
+let S = fresh(), role = null, code = '', foe = null, hubs = [], up = false, seen = 0, since = 0, met = false, pending = null, fixAt = 0, gap = 15000;
 let myName = tidy(disk.get('caro-ten')), foeName = '';
 let token = tab.get('caro-toi') || rnd(12); tab.set('caro-toi', token);
 const topic = p => `tbq-caro/v2/${code}/${p}`;
-const post = m => { const text = JSON.stringify({ ...m, from: token, name: myName, k: pair?.pub }); for (const h of hubs) h.send(topic(other(role)), text); };
+// k của nước đi là ô cờ, khoá chat phải đứng trước để không đè mất
+const post = m => { const text = JSON.stringify({ k: pair?.pub, ...m, from: token, name: myName }); for (const h of hubs) h.send(topic(other(role)), text); };
 const send = m => post({ ...m, to: foe });
 /* Chat: tin được mã hoá bằng khoá riêng của hai máy, k là khoá công khai đi kèm mọi tin */
 let pair = null, foeKey = ''; window.Chat?.pair().then(p => { pair = p; }).catch(() => {});
@@ -226,16 +228,18 @@ function hear(m) {
     if (m.from !== foe) return;
     if (m.t === 'bye') { const gone = foeName; foe = null; foeName = ''; met = up = false; S = fresh(S.v + 1); keep(); draw(); note((gone || 'Đối thủ') + ' out rồi. Gửi link rủ lại đi.'); return; }
     alive(); lock(m);
-    if (m.t === 'ping') send({ t: 'pong', v: S.v }); else if (m.t === 'c') talk(m); else act('g', m);
+    if (m.t === 'ping') send({ t: 'pong', v: S.v }); else if (m.t === 'c') talk(m);
+    else if (m.t === 'back') { if (okState(m.S) && m.S.v > S.v) { S = m.S; keep(); send({ t: 'state', S }); draw(); } } // máy này mở lại bằng ván cũ, lấy bản mới hơn của khách
+    else { const v = S.v; act('g', m); if (S.v === v) send({ t: 'state', S }); } // không nhận thì cũng phải trả lời, không để khách chờ mãi
   } else {
     if (m.to !== token) return;
     if (m.t === 'full') { const c = code; quit(); invite = c; draw(); return note('Phòng đủ 2 người rồi.'); }
     if (m.t === 'bye') return quit('Chủ phòng nghỉ rồi.');
     foe = m.from; meet(m); lock(m);
     if (m.t === 'state' && okState(m.S)) {
-      if (met && m.S.v < S.v) return; // tin cũ đến muộn
-      const same = met && m.S.v === S.v; S = m.S; met = true; if (!same) keep();
-      if (pending && (pending.r !== S.round || S.moves.length > pending.n)) pending = null;
+      if (met && m.S.v < S.v) return send({ t: 'back', S }); // tin đến muộn, hoặc chủ phòng đang giữ ván cũ
+      const same = met && JSON.stringify(m.S) === JSON.stringify(S); S = m.S; met = true; if (!same) keep();
+      if (pending && (pending.r !== S.round || S.moves.length !== pending.n || S.over || turn(S) !== role || taken(S, pending.k))) pending = null;
       seen = Date.now(); if (!same || !up) { up = true; draw(); }
       return;
     }
@@ -244,6 +248,7 @@ function hear(m) {
     if (m.t === 'c') return talk(m);
     if (m.t === 'ping') send({ t: 'pong' });
     if (Number.isInteger(m.v) && m.v > S.v) post({ t: 'hello' }); // lỡ mất tin thì xin lại
+    else if (m.v < S.v) send({ t: 'back', S });
   }
 }
 function tick() { // giữ nhịp, phát hiện rớt mạng rồi tự nối lại
@@ -253,6 +258,9 @@ function tick() { // giữ nhịp, phát hiện rớt mạng rồi tự nối l�
   if (up) since = now;
   if (role === 'g' && !up) post({ t: 'hello' }); else if (foe) send({ t: 'ping', v: S.v });
   if (pending && up) send(pending);
+  // Kẹt lâu (không nghe thấy nhau, hoặc nước đi gửi mãi không tới) thì nối lại từ đầu, mỗi lần giãn thêm
+  if (!met || (up && !pending)) { fixAt = now + 8000; gap = 15000; }
+  else if (now >= fixAt) { fixAt = now + gap; gap = Math.min(gap * 2, 120000); hubs.forEach(h => h.reset()); }
   if (!met && now - since > 9000) note(!hubs.some(h => h.ready) ? 'Mạng lỗi, đang thử lại…' : role === 'g' ? 'Chủ phòng chưa mở máy. Nhắn họ mở lại game nhé, đang chờ…' : '');
 }
 setInterval(tick, 3000);
