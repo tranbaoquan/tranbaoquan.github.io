@@ -895,7 +895,15 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && mod
 
 /* ---- Vẽ ---- */
 let day = 0, W = 0, H = 0, Z = 3, K = 1;
-function size() { day = parseFloat(getComputedStyle(pad).getPropertyValue('padding-bottom')) || 0; K = Math.min(devicePixelRatio || 1, 2); W = cv.width = Math.round(innerWidth * K); H = cv.height = Math.round(innerHeight * K); Z = Math.max(1, Math.round(Math.max(34, Math.min(56, innerWidth / 8, innerHeight / 9)) * K / 16)); g.imageSmoothingEnabled = false; wake(); }
+/* Máy yếu thì tự giảm nét, khung cảnh vẫn giữ nguyên cỡ. Giảm mà không nhanh hơn (máy đang khoá 30 hình/giây) thì trả lại và thôi */
+let giam = 0, cacKhung = [], truocDo = 0, khoa = false;
+function nhipMay(ms) {
+  if (khoa) return; if (cacKhung.push(ms) < 70) return;
+  const tb = cacKhung.sort((a, b) => a - b).slice(5, 55).reduce((a, b) => a + b) / 50; cacKhung = []; // bỏ các khung bất thường
+  if (truocDo && tb > truocDo * .9) { giam--; khoa = true; size(); return; } truocDo = 0;
+  if (tb > 20 && giam < 2 && Z > 1) { truocDo = tb; giam++; size(); }
+}
+function size() { day = parseFloat(getComputedStyle(pad).getPropertyValue('padding-bottom')) || 0; K = Math.min(devicePixelRatio || 1, 2); W = cv.width = Math.round(innerWidth * K); H = cv.height = Math.round(innerHeight * K); Z = Math.max(1, Math.round(Math.max(34, Math.min(56, innerWidth / 8, innerHeight / 9)) * K / 16)); if (giam) { const goc2 = Z; Z = Math.max(1, Math.round(Z * [1, .67, .5][giam])); K *= Z / goc2; W = cv.width = Math.round(innerWidth * K); H = cv.height = Math.round(innerHeight * K); cam = null; } g.imageSmoothingEnabled = false; wake(); }
 const hash = (x, y) => ((x * 73856093 ^ y * 19349663) >>> 3) & 3;
 /* tường, nền, lá ít khi đổi: vẽ sẵn vào một tấm nhỏ (16 điểm mỗi ô), chỉ sửa ô nào vừa đổi, mỗi khung hình chép một lần */
 const nen = document.createElement('canvas'), ng = nen.getContext('2d', { alpha: false }); let vien = 0, nenCu = null, nenKhu = -1;
@@ -922,7 +930,8 @@ function draw(a, now) {
   const put = (n, x, y, flip) => { const [sx, sy] = IMG[n], X = snap(ox + x * T), Y = snap(oy + y * T); if (X < -T * 2 || Y < -T * 2 || X > W + T || Y > H + T) return; if (flip) { g.save(); g.translate(X + T, Y); g.scale(-1, 1); g.drawImage(atlas, sx, sy, 16, 16, 0, 0, T, T); g.restore(); } else g.drawImage(atlas, sx, sy, 16, 16, X, Y, T, T); };
   const x0 = Math.max(0, Math.floor(-ox / T)), x1 = Math.min(w - 1, Math.floor((W - ox) / T)), y0 = Math.max(0, Math.floor(-oy / T)), y1 = Math.min(h - 1, Math.floor((H - oy) / T)), blink = now / 1000;
   const bt = blink * 3 & 1;
-  nenTinh(T); g.drawImage(nen, ox - vien * T, oy - vien * T, nen.width * Z, nen.height * Z);
+  nenTinh(T); const nx = Math.max(0, Math.floor(-ox / T) + vien), ny = Math.max(0, Math.floor(-oy / T) + vien), nw = Math.min(nen.width / 16 - nx, Math.ceil(W / T) + 1), nh = Math.min(nen.height / 16 - ny, Math.ceil(H / T) + 1);
+  g.drawImage(nen, nx * 16, ny * 16, nw * 16, nh * 16, ox + (nx - vien) * T, oy + (ny - vien) * T, nw * T, nh * T); // chỉ chép phần đang thấy
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { // sàn có chuyển động
     const i = y * w + x, c = S.g[i], k = S.f[i]; if (!k && c !== LAVA && c !== ROCK) continue;
     if (c === LAVA || c === ROCK && S.fall[i] === 3) { put('lava' + khu + bt, x, y); if (y && S.g[i - w] !== LAVA) put('song' + khu + bt, x, y); continue; }
@@ -951,6 +960,7 @@ function backdrop() { const T = TILE * Z, nx = Math.ceil(W / T), ny = Math.ceil(
 
 let huong = 0, raf = 0, dt = 0; function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } }
 function loop(now) {
+  if (mode === 'play' && S && last) nhipMay(now - last); // phải gọi trước khi xoá raf, không thì size() mở thêm một vòng lặp nữa
   raf = 0; dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
   if (mode === 'play' && S) {
     acc += dt * 1000;

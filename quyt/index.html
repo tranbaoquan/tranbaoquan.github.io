@@ -289,14 +289,18 @@ function veDoi(khu, lop) { const W = 512, H = 200, c = taoCv(W, H), g = c.getCon
   if (lop && khu !== 1) for (let i = 0; i < 9; i++) { const x = 20 + i * 57 + bam(i, 5) * 20 | 0, y = f(x) | 0; g.fillStyle = khu ? '#9a5a80' : globalThis.TET ? '#f58fb0' : '#4c9c6c'; g.fillRect(x, y - 9, 2, 11); for (const [a, b, r] of [[-5, -15, 12], [-7, -12, 16], [-4, -18, 8]]) g.fillRect(x + a + 1, y + b, r, 6); } return c; }
 function veMay(khu) { const c = taoCv(70, 26), g = c.getContext('2d'); if (!KHU[khu].may) return c; g.fillStyle = KHU[khu].may; for (const [x, y, w, h] of [[8, 14, 54, 8], [4, 16, 62, 5], [18, 7, 22, 10], [22, 4, 13, 6], [38, 10, 17, 8]]) g.fillRect(x, y, w, h); return c; }
 const KH = 256; // bề ngang mỗi mảnh nền vẽ sẵn
+let nhap = null; // tấm nháp dùng chung, chỉ nó phải đọc điểm ảnh; mảnh đất là canvas thường để nằm sẵn ở GPU
 function veDat(L, i, tren) { // mảnh đất thứ i, một điểm ảnh ứng với một đơn vị trong màn
-  const x0 = i * KH, H = 640 - tren, c = taoCv(KH, H), g = c.getContext('2d', { willReadFrequently: true }), K = KHU[L.khu]; g.translate(-x0, -tren); g.fillStyle = '#f00'; for (const q of L.poly) { const xs = q.p.map(a => a[0]); if (Math.max(...xs) < x0 - 20 || Math.min(...xs) > x0 + KH + 20) continue; g.beginPath(); q.p.forEach((a, j) => j ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1])); g.closePath(); g.fill(); }
-  const D = g.getImageData(0, 0, KH, H), d = D.data, dac = new Uint8Array(KH * H); for (let k = 0; k < dac.length; k++) dac[k] = d[k * 4 + 3] > 127 ? 1 : 0;
-  const mau = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], co = K.co.map(mau), dt = K.dat.map(mau), vien = mau('#2b1a1e');
-  for (let x = 0; x < KH; x++) { let sau = 99; for (let y = 0; y < H; y++) { const k = y * KH + x, X = x + x0, Y = y + tren; if (!dac[k]) { sau = 0; d[k * 4 + 3] = 0; continue; } sau++; const ben = x > 0 && !dac[k - 1] || x < KH - 1 && !dac[k + 1], day = y < H - 1 && !dac[k + KH]; let m;
-      const la = 6 + (bam(X >> 1, 3) * 4 | 0); if (sau === 1 || ben || day) m = vien; else if (sau <= 3) m = co[0]; else if (sau < la) m = co[1]; else if (sau < la + 2) m = co[2];
-      else { const gx = X + (Y >> 4 & 1) * 14, o = bam(gx / 28 | 0, Y >> 4); m = (Y & 15) === 0 || gx % 28 === 0 ? dt[2] : o > .72 && (Y & 15) < 3 ? dt[0] : sau > 46 ? dt[2] : dt[1]; if (sau > 46 && ((Y & 15) === 0 || gx % 28 === 0)) m = dt[2].map(v => v * .8); if (sau <= la + 4 && (X + Y & 1)) m = dt[2]; }
-      d[k * 4] = m[0]; d[k * 4 + 1] = m[1]; d[k * 4 + 2] = m[2]; d[k * 4 + 3] = 255; } } g.putImageData(D, 0, 0); veDoDung(g, L, x0); return c; }
+  const x0 = i * KH, H = 640 - tren, K = KHU[L.khu]; if (!nhap || nhap.canvas.height !== H) nhap = taoCv(KH, H).getContext('2d', { willReadFrequently: true });
+  const n = nhap; n.setTransform(1, 0, 0, 1, 0, 0); n.clearRect(0, 0, KH, H); n.translate(-x0, -tren); n.fillStyle = '#f00';
+  for (const q of L.poly) { let a = 1e9, b = -1e9; for (const t of q.p) { if (t[0] < a) a = t[0]; if (t[0] > b) b = t[0]; } if (b < x0 - 20 || a > x0 + KH + 20) continue; n.beginPath(); q.p.forEach((a, j) => j ? n.lineTo(a[0], a[1]) : n.moveTo(a[0], a[1])); n.closePath(); n.fill(); }
+  const D = n.getImageData(0, 0, KH, H), d = new Uint32Array(D.data.buffer), dac = new Uint8Array(KH * H); for (let k = 0; k < dac.length; k++) dac[k] = d[k] >>> 31;
+  const mau = (h, s = 1) => { const c = v => Math.round(parseInt(h.slice(v, v + 2), 16) * s); return (255 << 24 | c(5) << 16 | c(3) << 8 | c(1)) >>> 0; }, [c0, c1, c2] = K.co.map(h => mau(h)), [d0, d1, d2] = K.dat.map(h => mau(h)), toi = mau(K.dat[2], .8), vien = mau('#2b1a1e');
+  for (let x = 0; x < KH; x++) { const X = x + x0, la = 6 + (bam(X >> 1, 3) * 4 | 0); let sau = 99; for (let y = 0, k = x; y < H; y++, k += KH) { if (!dac[k]) { sau = 0; d[k] = 0; continue; } sau++; let m;
+      if (sau === 1 || x > 0 && !dac[k - 1] || x < KH - 1 && !dac[k + 1] || y < H - 1 && !dac[k + KH]) m = vien; else if (sau <= 3) m = c0; else if (sau < la) m = c1; else if (sau < la + 2) m = c2;
+      else { const Y = y + tren, gx = X + (Y >> 4 & 1) * 14, mach = (Y & 15) === 0 || gx % 28 === 0; m = mach ? sau > 46 ? toi : d2 : (Y & 15) < 3 && bam(gx / 28 | 0, Y >> 4) > .72 ? d0 : sau > 46 ? d2 : d1; if (sau <= la + 4 && (X + Y & 1)) m = d2; }
+      d[k] = m; } }
+  const c = taoCv(KH, H), g = c.getContext('2d'); g.putImageData(D, 0, 0); g.translate(-x0, -tren); veDoDung(g, L, x0); return c; }
 function veDoDung(g, L, x0) { // cây cối, gai, nấm, cờ... đứng yên thì vẽ luôn vào nền
   const R = (x, y, w, h, m) => { g.fillStyle = M[m] || m; g.fillRect(Math.round(x), Math.round(y), w, h); }, gan = x => x > x0 - 60 && x < x0 + KH + 60;
   for (const c of L.cay) if (gan(c.x)) { const { x, y, k } = c; if (k === 0) { R(x - 3, y - 34, 6, 36, 'k'); R(x - 2, y - 34, 4, 36, 'n'); for (const [a, b, w, h] of [[-20, -62, 40, 26], [-14, -70, 28, 40], [-24, -56, 48, 14]]) R(x + a - 1, y + b - 1, w + 2, h + 2, 'k'); for (const [a, b, w, h] of [[-20, -62, 40, 26], [-14, -70, 28, 40], [-24, -56, 48, 14]]) R(x + a, y + b, w, h, 'G'); for (const [a, b, w, h] of [[-16, -64, 22, 12], [-10, -68, 14, 8], [-21, -54, 16, 6]]) R(x + a, y + b, w, h, 'g'); for (const [a, b] of [[-14, -46], [8, -58], [2, -42], [14, -48], [-4, -56]]) { R(x + a - 1, y + b - 1, 6, 6, 'k'); R(x + a, y + b, 4, 4, 'o'); R(x + a, y + b, 2, 1, 'y'); } }
@@ -311,7 +315,7 @@ function veDoDung(g, L, x0) { // cây cối, gai, nấm, cờ... đứng yên th
 
 function veNuoc(L, n) { // nước trong suốt, khoét bỏ phần đất; ho: các đoạn mặt nước hở
   const w = n.x1 - n.x0, h = 640 - n.y, c = taoCv(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = L.khu === 1 ? '#3fb8d8' : '#3a9ee0'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out'; g.translate(-n.x0, -n.y); for (const q of L.poly) { g.beginPath(); q.p.forEach((a, j) => j ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1])); g.closePath(); g.fill(); }
-  const d = g.getImageData(0, 1, w, 1).data, ho = []; let a = -1; for (let x = 0; x <= w; x++) { const m = x < w && d[x * 4 + 3] > 127; if (m && a < 0) a = x; if (!m && a >= 0) { ho.push([a, x]); a = -1; } } return { c, ho };
+  const d = g.getImageData(0, 1, w, 1).data, ho = []; let a = -1; for (let x = 0; x <= w; x++) { const m = x < w && d[x * 4 + 3] > 127; if (m && a < 0) a = x; if (!m && a >= 0) { ho.push([a, x]); a = -1; } } const r = taoCv(w, h); r.getContext('2d').drawImage(c, 0, 0); c.width = 0; return { c: r, ho };
 }
 const ve = (w, h, f) => { const c = taoCv(w, h), g = c.getContext('2d'); f((x, y, a, b, m) => { g.fillStyle = M[m] || m; g.fillRect(x, y, a, b); }, g); return c; };
 A.nam = ve(30, 20, R => { R(10, 8, 10, 12, 'k'); R(11, 9, 8, 10, 'c'); R(11, 9, 3, 10, 'C'); R(3, 1, 24, 10, 'k'); R(1, 4, 28, 6, 'k'); R(4, 2, 22, 8, 'v'); R(2, 5, 26, 4, 'v'); R(2, 8, 26, 1, 'V'); R(7, 3, 5, 3, 'u'); R(18, 4, 5, 3, 'u'); R(13, 7, 3, 2, 'u'); });
@@ -399,8 +403,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) toggl
 
 /* ---- Vẽ ---- */
 let W = 0, H = 0, Z = 3, K = 1, DAY = 0, nen = { k: -1 }, troi = null;
-function size() { K = Math.min(devicePixelRatio || 1, 2); W = cv.width = Math.round(innerWidth * K); H = cv.height = Math.round(innerHeight * K); Z = Math.max(1, Math.round(Math.min(W, H) / 270)); DAY = (parseFloat(getComputedStyle(pad).getPropertyValue('padding-bottom')) || 0) * K; g.imageSmoothingEnabled = false; troi = null; cam = null; wake(); }
-function dungNen() { if (nen.k === man && nen.L === L) return; for (const c of nen.o || []) if (c) c.width = 0; for (const n of nen.nuoc || []) n.c.width = 0; nen = { k: man, L, o: [], n: Math.ceil(L.w / KH) + 1, nuoc: L.nuoc.map(n => veNuoc(L, n)) }; }
+/* Máy yếu thì tự giảm nét, khung cảnh vẫn giữ nguyên cỡ. Giảm mà không nhanh hơn (máy đang khoá 30 hình/giây) thì trả lại và thôi */
+let giam = 0, cacKhung = [], truocDo = 0, khoa = false;
+function nhipMay(ms) {
+  if (khoa) return; if (cacKhung.push(ms) < 70) return;
+  const tb = cacKhung.sort((a, b) => a - b).slice(5, 55).reduce((a, b) => a + b) / 50; cacKhung = []; // bỏ các khung bất thường
+  if (truocDo && tb > truocDo * .9) { giam--; khoa = true; size(); return; } truocDo = 0;
+  if (tb > 20 && giam < 2 && Z > 1) { truocDo = tb; giam++; size(); }
+}
+function size() { K = Math.min(devicePixelRatio || 1, 2); W = cv.width = Math.round(innerWidth * K); H = cv.height = Math.round(innerHeight * K); Z = Math.max(1, Math.round(Math.min(W, H) / 270)); if (giam) { const goc2 = Z; Z = Math.max(1, Math.round(Z * [1, .67, .5][giam])); K *= Z / goc2; W = cv.width = Math.round(innerWidth * K); H = cv.height = Math.round(innerHeight * K); } DAY = (parseFloat(getComputedStyle(pad).getPropertyValue('padding-bottom')) || 0) * K; g.imageSmoothingEnabled = false; troi = null; cam = null; wake(); }
+function dungNen() { if (nen.k === man && nen.L === L) return; for (const c of nen.o || []) if (c) c.width = 0; for (const n of nen.nuoc || []) n.c.width = 0; nen = { k: man, L, o: [], n: Math.ceil(L.w / KH) + 1, nuoc: L.nuoc.map(n => veNuoc(L, n)) }; for (let i = -1; i < nen.n; i++) g.drawImage(manh(i), 0, 0, 1, 1); for (const n of nen.nuoc) g.drawImage(n.c, 0, 0, 1, 1); } // dựng hết và đưa sang GPU trước khi vào màn, lúc chạy khỏi khựng
 const manh = i => nen.o[i + 1] ||= veDat(L, i, TREN); // mảnh -1 là phần trước vạch xuất phát
 function veTroiDoi(khu, x, y) {
   if (!troi || troi.khu !== khu) troi = { khu, t: veTroi(khu, Math.ceil(W / Z / 2), Math.ceil(H / Z / 2)), d: [veDoi(khu, 0), veDoi(khu, 1)], m: veMay(khu) };
@@ -418,7 +430,6 @@ function draw(a, now) {
   const ox = -P(cam.x * Z), oy = -P(cam.y * Z), x0 = cam.x - 40, x1 = cam.x + vw + 40, trong = x => x > x0 && x < x1, put = (c, x, y, w = c.width, h = c.height, lat) => { const X = P(ox + x * Z), Y = P(oy + y * Z), W2 = P(w * Z), H2 = P(h * Z); if (lat) { g.save(); g.translate(X + W2, Y); g.scale(-1, 1); g.drawImage(c, 0, 0, W2, H2); g.restore(); } else g.drawImage(c, X, Y, W2, H2); }, R = (x, y, w, h, m) => { g.fillStyle = m; g.fillRect(P(ox + x * Z), P(oy + y * Z), Math.max(1, P(w * Z)), Math.max(1, P(h * Z))); };
   veTroiDoi(L.khu, cam.x, cam.y);
   for (let i = Math.floor(cam.x / KH); i <= Math.floor((cam.x + vw) / KH); i++) g.drawImage(manh(i), ox + i * KH * Z, oy + TREN * Z, KH * Z, (640 - TREN) * Z);
-  const xa = nen.o.findIndex((c, i) => !c); if (xa >= 0 ? xa <= nen.n : nen.o.length <= nen.n) manh((xa < 0 ? nen.o.length : xa) - 1); // mỗi hình vẽ sẵn thêm một mảnh, tới nơi khỏi khựng
   for (const w of L.gio) if (w.x1 > x0 && w.x0 < x1) for (let i = 0; i < 16; i++) { const h = w.y1 - w.y0, s = 1.6 + bam(i, 7), y = w.y1 - (t * s + i * 71) % h, x = w.x0 + 4 + bam(i, 3) * (w.x1 - w.x0 - 8) + Math.sin(t / 26 + i) * 4; if (y < 440) { R(x, y, 2, 9 + i % 3 * 4, '#ffffff70'); } }
   for (const c of L.cua) if (trong(c.x)) { const m = { quyt: '#ffb04a', dua: '#d8a066', bong: '#ffffff' }[c.f]; R(c.x - 13, c.y - 58, 26, 58, m + '38'); for (let i = 0; i < 7; i++) R(c.x - 11 + i * 3.4, c.y - (t * .7 + i * 23) % 56 - 3, 2, 3, m); R(c.x - 14, c.y - 3, 28, 4, M.k); R(c.x - 13, c.y - 2, 26, 2, m); const y = c.y - 72 + Math.sin(t / 18) * 2; R(c.x - 11, y - 11, 22, 22, M.k); R(c.x - 10, y - 10, 20, 20, m); g.drawImage(THAN[c.f][0], P(ox + (c.x - 8) * Z), P(oy + (y - 8) * Z), 16 * Z, 16 * Z); }
   L.co.forEach((c, i) => { if (trong(c.x)) put(i <= S.co ? A.co1 : A.co0, c.x - 5, c.y - 39 + (i <= S.co ? 0 : 0)); });
@@ -428,7 +439,7 @@ function draw(a, now) {
   L.quai.forEach((q, i) => { if (S.chet >> i & 1) return; const [x, y] = cho(q, t); if (!trong(x)) return; const nguoc = t % q.T / q.T >= .5; const c = A[q.k + (q.k === 'muoi' ? t / 4 & 1 : t / 14 & 1)]; let a = 0; if (q.b) { const p = v => q.b[Math.max(0, Math.min(q.b.length - 1, Math.round((v - Math.floor(q.x0)) / 2)))]; a = Math.atan2(p(x + 8) - p(x - 8), 16); }
     g.save(); g.translate(P(ox + x * Z), P(oy + (y + 9) * Z)); g.rotate(a); if (nguoc) g.scale(-1, 1); g.drawImage(c, -11 * Z, -17 * Z, 22 * Z, 18 * Z); g.restore(); });
   for (const o of roi) { g.save(); g.translate(P(ox + o.x * Z), P(oy + o.y * Z)); g.scale(1, -1); g.drawImage(A[o.q.k + 0], -11 * Z, -9 * Z, 22 * Z, 18 * Z); g.restore(); }
-  if (S.sung < 0 && !S.dead) { if (!(S.safe >> 2 & 1)) { const b = calm.matches ? 0 : bep / 7; veQua(ox + qx * Z, oy + qy * Z, S.f, S.xoay, 1 + b * .13, 1 - b * .13); } } else if (S.dead) { const k = chet * 60; veQua(ox + qx * Z, oy + (qy - k * 2.6 + k * k * .075) * Z, S.f, S.xoay + k * .12); }
+  if (S.sung < 0 && !S.dead) { if (!(S.safe >> 2 & 1)) { const b = calm.matches ? 0 : bep / 7; veQua((qx - cam.x) * Z, (qy - cam.y) * Z, S.f, S.xoay, 1 + b * .13, 1 - b * .13); } } else if (S.dead) { const k = chet * 60; veQua(ox + qx * Z, oy + (qy - k * 2.6 + k * k * .075) * Z, S.f, S.xoay + k * .12); }
   L.sung.forEach((c, i) => { if (!trong(c.x)) return; g.save(); g.translate(P(ox + c.x * Z), P(oy + c.y * Z)); g.rotate(-gocOng(c, t)); g.drawImage(A.ong, -14 * Z, -12 * Z, 38 * Z, 24 * Z); g.restore(); if (S.sung === i) { const q = gocOng(c, t); for (let k = 0; k < 4; k++) R(c.x + Math.cos(q) * (34 + k * 13) - 1.5, c.y - Math.sin(q) * (34 + k * 13) - 1.5, 3, 3, '#ffffff'); } });
   nen.nuoc.forEach((n, i) => { const q = L.nuoc[i]; if (q.x1 < x0 || q.x0 > x1) return; g.globalAlpha = .5; put(n.c, q.x0, q.y); g.globalAlpha = 1; for (const [a0, b0] of n.ho) for (let x = Math.max(a0, Math.floor((x0 - q.x0) / 8) * 8); x < Math.min(b0, x1 - q.x0); x += 8) R(q.x0 + x, q.y + Math.round(Math.sin((x + t * 1.4) / 15) * 1.4), Math.min(8, b0 - x), 2, '#e4fbff'); });
   for (const p of parts) { const s = p.t > 14 ? 3 : 2; R(p.x - s / 2, p.y - s / 2, s, s, p.c); }
@@ -438,6 +449,7 @@ function draw(a, now) {
 
 let raf = 0, dt = 0; function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } }
 function loop(now) {
+  if (mode === 'play' && S && last) nhipMay(now - last); // phải gọi trước khi xoá raf, không thì size() mở thêm một vòng lặp nữa
   raf = 0; dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
   if (mode === 'play' && S) {
     acc += dt * 1000;

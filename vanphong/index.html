@@ -441,7 +441,7 @@ document.fonts?.load('20px VT323', 'Sếp đang tới').then(() => { labels.clea
 function draw() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   const q = S.shake > 0 && !calm.matches ? 3 : 0;
-  const cx = S.x - W / 2 + rnd(-q, q), cy = S.y - eye() + rnd(-q, q), T = TILE * 2;
+  const snap = v => Math.round(v * K) / K, lx = rnd(-q, q), ly = rnd(-q, q), cx = snap(S.x - W / 2 + lx), cy = snap(S.y - eye() + ly), T = TILE * 2; // góc nhìn khớp điểm ảnh thật để đồ vật không rung so với sàn
   const seen = (o, m = 40) => o.x > cx - m && o.x < cx + W + m && o.y > cy - m && o.y < cy + H + m;
   for (let y = Math.floor(cy / T) * T; y < cy + H; y += T) for (let x = Math.floor(cx / T) * T; x < cx + W; x += T) {
     const l = px(x - cx), t = px(y - cy); g.drawImage(floor, l, t, px(x + T - cx) - l, px(y + T - cy) - t);
@@ -468,7 +468,7 @@ function draw() {
     disc(e.x - cx, e.y - cy + e.r, e.r * .9, e.r * .3, 'rgba(47,42,59,.28)');
     put((e.hit > 0 ? FLASH : ART)[e.kind], e.x - cx, e.y - cy - hop, e.x > S.x);
   }
-  const mx = S.x - cx, my = S.y - cy;
+  const mx = snap(W / 2 - lx), my = snap(eye() - ly);
   disc(mx, my + 14, 11, 4, 'rgba(47,42,59,.3)');
   if (mode === 'dead' || S.safe <= 0 || Math.floor(S.safe * 16) % 2 === 0) put(me[Math.floor(S.walk * 8) % 2], mx, my, S.face < 0);
   if (lv('chuot')) for (let i = 0, n = lv('chuot') + 1, r = 50 + lv('chuot') * 5; i < n; i++) { const a = S.spin + i * TAU / n; put(MOUSE, mx + Math.cos(a) * r, my + Math.sin(a) * r); }

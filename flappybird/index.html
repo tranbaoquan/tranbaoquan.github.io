@@ -169,6 +169,8 @@ function paste(img, x, y, w = img.width, h = img.height) {
   const l = px(x), t = px(y + TOP);
   g.drawImage(img, l, t, px(x + w) - l, px(y + h + TOP) - t);
 }
+// Dải nền lặp: bề ngang luôn bằng nhau ở mọi khung, không thì hình co giãn 1 điểm ảnh trông như rung
+function cuon(img, x, y) { const w = px(img.width), t = px(y + TOP), h = px(y + img.height + TOP) - t; for (let l = -px(x); l < cv.width; l += w) g.drawImage(img, l, t, w, h); }
 function fill(c, y, h) { const t = px(y + TOP); g.fillStyle = c; g.fillRect(0, t, cv.width, px(y + h + TOP) - t); }
 
 const BIRD = [
@@ -238,15 +240,16 @@ function draw() {
   const x = S.x + dx, far = x * .15 % LOOP, near = x % TURF;
   g.imageSmoothingEnabled = false;
   fill(T('#4ec0ca', '#ffb695'), -TOP, GROUND + TOP);
-  for (let i = -far; i < W; i += LOOP) paste(city, i, GROUND - SKY);
+  cuon(city, far, GROUND - SKY);
   for (const p of S.pipes) {
     const l = p.x - PIPE / 2 - dx, top = p.mid - p.gap / 2, bot = p.mid + p.gap / 2;
     if (l > W || l < -PIPE) continue;
-    paste(tube, l, -TOP, PIPE, top + TOP); paste(lip, l, top - 24);
-    paste(tube, l, bot, PIPE, GROUND - bot); paste(lip, l, bot);
+    const L = px(l) / K, P = (px(PIPE) + .01) / K; // ống cũng giữ nguyên bề ngang
+    paste(tube, L, -TOP, P, top + TOP); paste(lip, L, top - 24, P);
+    paste(tube, L, bot, P, GROUND - bot); paste(lip, L, bot, P);
   }
   fill('#ded895', GROUND, cv.height);
-  for (let i = -near; i < W; i += TURF) paste(turf, i, GROUND);
+  cuon(turf, near, GROUND);
   bird(play || S.mode === 'dead' ? Math.min(S.v * acc, Math.max(0, GROUND - R - S.y)) : 0);
 }
 
