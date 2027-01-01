@@ -63,6 +63,7 @@ svg.X{stroke:var(--x)}svg.O{stroke:var(--o)}
  #foot{left:auto;width:auto;align-items:flex-end}#bar{flex-direction:column-reverse;align-items:stretch}
 }
 </style>
+<script src="/tet.js"></script>
 </head>
 <body>
 <main id="menu"><section class="card">
@@ -319,14 +320,14 @@ function render() {
     if (Math.abs(goal.x - cam.x) + Math.abs(goal.y - cam.y) < .02 && Math.abs(goal.z - cam.z) < .1) { Object.assign(cam, goal); goal = null; } else paint();
   }
   const z = cam.z, [x0, y0] = cellAt(0, 0), [x1, y1] = cellAt(W, H);
-  g.fillStyle = '#fffdf4'; g.fillRect(0, 0, W, H);
+  g.fillStyle = window.TET ? '#fff8ea' : '#fffdf4'; g.fillRect(0, 0, W, H);
   const fill = (c, col) => { const [x, y] = px(c); g.fillStyle = col; g.fillRect(x, y, z, z); };
   const won = S.over && S.over !== 'd' ? line(S.moves) || [] : [], last = S.moves.at(-1), mine = canPlay();
   if (last) fill(last, '#ffe9a3');
   won.forEach(c => fill(c, '#ffc83d'));
   if (mine && hover && !pick && !taken(S, hover)) fill(hover, '#dcebfa');
   if (pick) fill(pick, '#cfe6ff');
-  g.strokeStyle = '#a9cbe4'; g.lineWidth = 1; g.beginPath();
+  g.strokeStyle = window.TET ? '#efc3a4' : '#a9cbe4'; g.lineWidth = 1; g.beginPath();
   for (let x = x0; x <= x1 + 1; x++) { const p = Math.round(px([x, 0])[0]) + .5; g.moveTo(p, 0); g.lineTo(p, H); }
   for (let y = y0; y <= y1 + 1; y++) { const p = Math.round(px([0, y])[1]) + .5; g.moveTo(0, p); g.lineTo(W, p); }
   g.stroke();

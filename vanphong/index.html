@@ -46,6 +46,7 @@ dt{font-size:20px}dd{margin:0;font-size:42px;line-height:1}
 #home{display:block;width:max-content;margin:12px auto -8px;padding:8px 16px;color:#2f2a3b;font-size:21px}
 #home[hidden]{display:none}
 </style>
+<script src="/tet.js"></script>
 </head>
 <body>
 <canvas id="c" aria-label="Màn chơi"></canvas>
@@ -96,7 +97,7 @@ function beep(name, from, to, len, type = 'square', vol = .04, wait = 0) {
 }
 
 /* ---- Hình pixel, vẽ sẵn một lần ---- */
-const INKS = { k: INK, w: '#ffffff', r: '#d8343f', R: '#96202e', s: '#f3bf94', S: '#d9966b', h: '#4a2f27', b: '#2f8fd8', B: '#1d5c99', n: '#34456b', y: '#ffc83d', o: '#ee7f2d', g: '#4caf50', p: '#8a5cc2', P: '#5f3a92', e: '#e3dccb', c: '#6b3f22', q: '#8f95a3', d: '#4b5063' };
+const INKS = { k: INK, w: '#ffffff', r: '#d8343f', R: '#96202e', s: '#f3bf94', S: '#d9966b', h: '#4a2f27', b: '#2f8fd8', B: '#1d5c99', n: '#34456b', y: '#ffc83d', o: '#ee7f2d', g: '#4caf50', p: '#8a5cc2', P: '#5f3a92', e: '#e3dccb', f: '#ff8fb0', F: '#e0527f', c: '#6b3f22', q: '#8f95a3', d: '#4b5063' };
 function sprite(rows, px = 2) {
   const c = document.createElement('canvas'), w = Math.max(...rows.map(r => r.length));
   c.width = w * px; c.height = rows.length * px;
@@ -129,7 +130,7 @@ const KEYCAP = sprite(['kkkkkk', 'kwwwwk', 'kwbbwk', 'kwbbwk', 'keeeek', 'kkkkkk
 const MOUSE = sprite(['  kkkk  ', ' kwkkwk ', 'kwwkkwwk', 'kwwwwwwk', 'kkkkkkkk', 'kwwwwwwk', 'kwwwwwwk', ' keeeek ', '  kkkk  ']);
 const PLANE = sprite(['k         ', 'kwkk      ', ' kwwwkk   ', ' kwwwwwwkk', '  keeeekk ', ' keekkk   ', 'kkk       ']);
 const STAR = sprite(['  kk  ', ' kyyk ', 'kyywyk', 'kyyyyk', ' kyyk ', '  kk  ']);
-const GIFT = sprite([' kk  kk ', 'krrkkrrk', ' krrrrk ', 'kkkkkkkk', 'kyyrryyk', 'kyyrryyk', 'kyyrryyk', 'kkkkkkkk']);
+const GIFT = window.TET ? sprite(['kkkkkkkk', 'krrrrrrk', 'kRrrrrRk', 'krRyyRrk', 'krryyrrk', 'krryyrrk', 'krrrrrrk', 'krryyrrk', 'krrrrrrk', 'kkkkkkkk'], 3) : sprite([' kk  kk ', 'krrkkrrk', ' krrrrk ', 'kkkkkkkk', 'kyyrryyk', 'kyyrryyk', 'kyyrryyk', 'kkkkkkkk']);
 const PAPER = sprite(['kkkkkk', 'kwwwwk', 'kwrrwk', 'kwwwwk', 'kwrrwk', 'kwwwwk', 'kkkkkk']);
 const ICON = {
   phim: KEYCAP, chuot: MOUSE, giay: PLANE,
@@ -397,13 +398,13 @@ const floor = (() => { // bốn ô gạch ghép thành mẫu lặp
   const p = c.getContext('2d');
   for (let i = 0; i < 4; i++) {
     const x = i % 2 * TILE, y = (i >> 1) * TILE;
-    p.fillStyle = (i === 0 || i === 3) ? '#d9c79f' : '#d2be93'; p.fillRect(x, y, TILE, TILE);
-    p.fillStyle = '#c4af82'; p.fillRect(x, y, TILE, 2); p.fillRect(x, y, 2, TILE);
+    p.fillStyle = (i === 0 || i === 3) ? (window.TET ? '#ebcb9c' : '#d9c79f') : (window.TET ? '#e4bf8c' : '#d2be93'); p.fillRect(x, y, TILE, TILE);
+    p.fillStyle = window.TET ? '#cf9c6c' : '#c4af82'; p.fillRect(x, y, TILE, 2); p.fillRect(x, y, 2, TILE);
   }
   return c;
 })();
 const DECOR = [
-  sprite(['  gg gg  ', ' ggggggg ', 'ggggggggg', ' ggggggg ', '  ggggg  ', '  ooooo  ', '   ooo   ', '   ooo   ']),
+  window.TET ? sprite(['  ff  f  ', ' fFfcfFf ', 'ffcfFfcff', ' fFfcffF ', '  f cf f ', '   cc    ', '  rrrrr  ', '  ryyyr  ', '   rrr   ']) : sprite(['  gg gg  ', ' ggggggg ', 'ggggggggg', ' ggggggg ', '  ggggg  ', '  ooooo  ', '   ooo   ', '   ooo   ']),
   sprite(['eeeeee  ', 'eqqqqe  ', 'eeeeeeee', 'eqqqeqqe', 'eeeeeeee', '  eqqqqe', '  eeeeee']),
   sprite(['ooooooooooooooooo', 'ooccccccccccccco', 'ocddddddccwwwccco', 'ocdbbbbdccwqwccco', 'ocdbbbbdccwwwccco', 'ocddddddcccccccco', 'ooooooooooooooooo', ' cc           cc ', ' cc           cc ']),
 ];

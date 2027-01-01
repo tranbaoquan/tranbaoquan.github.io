@@ -39,6 +39,7 @@ dt{font-size:20px}dd{margin:0;font-size:52px;line-height:1}
 #home{display:block;width:max-content;margin:12px auto -8px;padding:8px 16px;color:#543847;font-size:21px}
 #home[hidden]{display:none}
 </style>
+<script src="/tet.js"></script>
 </head>
 <body>
 <canvas id="c" aria-label="Màn chơi: chim bay qua khe ống"></canvas>
@@ -190,21 +191,22 @@ const birds = [2, 4, 6].map(wy => sprite(36, 26, box => { // ba khung hình vỗ
   put(BIRD, 0); put(WING, wy);
 }));
 
+const T = (cu, tet) => window.TET ? tet : cu; // màu Tết
 const LOOP = 1320, SKY = 124; // chiều dài nền lặp lại, chia hết cho 24, 22 và 20
 const city = sprite(LOOP, SKY, box => {
   const row = (gap, seed, paint) => { // vẽ dư một ô hai đầu để nối liền mạch
     const n = LOOP / gap;
     for (let i = -1; i <= n; i++) paint(i * gap, rnd((i + n) % n + seed));
   };
-  row(24, 0, (x, r) => { const h = 26 + Math.floor(r * 7) * 4; box('#e9fcd9', x - 4, SKY - 58 - h, 32, 200); box('#e9fcd9', x + 4, SKY - 64 - h, 16, 10); });
+  row(24, 0, (x, r) => { const h = 26 + Math.floor(r * 7) * 4; box(T('#e9fcd9', '#fff3d6'), x - 4, SKY - 58 - h, 32, 200); box(T('#e9fcd9', '#fff3d6'), x + 4, SKY - 64 - h, 16, 10); });
   row(22, 50, (x, r) => {
     const h = 44 + Math.floor(r * 9) * 4;
-    box('#a3dcc9', x, SKY - h, 18, h); box('#d3f3dc', x + 2, SKY - h + 2, 14, h);
-    for (let y = SKY - h + 6; y < SKY - 24; y += 8) { box('#a3dcc9', x + 4, y, 3, 4); box('#a3dcc9', x + 11, y, 3, 4); }
+    box(T('#a3dcc9', '#f0a58c'), x, SKY - h, 18, h); box(T('#d3f3dc', '#ffd2ae'), x + 2, SKY - h + 2, 14, h);
+    for (let y = SKY - h + 6; y < SKY - 24; y += 8) { box(T('#a3dcc9', '#f0a58c'), x + 4, y, 3, 4); box(T('#a3dcc9', '#f0a58c'), x + 11, y, 3, 4); }
   });
   row(20, 90, (x, r) => {
     const h = 18 + Math.floor(r * 4) * 3;
-    box('#5ec85a', x + 4, SKY - h - 4, 14, 8); box('#5ec85a', x - 1, SKY - h, 24, h); box('#83e07a', x + 4, SKY - h - 4, 14, 2);
+    box(T('#5ec85a', '#ee6f95'), x + 4, SKY - h - 4, 14, 8); box(T('#5ec85a', '#ee6f95'), x - 1, SKY - h, 24, h); box(T('#83e07a', '#ffb0c8'), x + 4, SKY - h - 4, 14, 2);
   });
 });
 
@@ -216,11 +218,11 @@ const turf = sprite(TURF, 18, box => {
 });
 
 const shade = (box, l, w, y, h) => {
-  box('#73bf2e', l + 2, y, w - 4, h); box('#9ce659', l + 4, y, 8, h);
-  box('#e4fd8b', l + 6, y, 3, h); box('#558022', l + w - 10, y, 8, h);
+  box(T('#73bf2e', '#d3222c'), l + 2, y, w - 4, h); box(T('#9ce659', '#f0503f'), l + 4, y, 8, h);
+  box(T('#e4fd8b', '#ff9a7a'), l + 6, y, 3, h); box(T('#558022', '#8f1420'), l + w - 10, y, 8, h);
 };
 const tube = sprite(PIPE, 1, box => { box(INK, 2, 0, PIPE - 4, 1); shade(box, 2, PIPE - 4, 0, 1); });
-const lip = sprite(PIPE, 24, box => { box(INK, 0, 0, PIPE, 24); shade(box, 0, PIPE, 2, 20); });
+const lip = sprite(PIPE, 24, box => { box(INK, 0, 0, PIPE, 24); shade(box, 0, PIPE, 2, 20); if (window.TET) { box('#ffc83d', 2, 4, PIPE - 4, 4); box('#ffc83d', 2, 16, PIPE - 4, 4); box('#ffe98a', 6, 4, 8, 4); box('#ffe98a', 6, 16, 8, 4); } });
 
 function bird(ahead) {
   const flying = S.mode !== 'dead' && !calm.matches;
@@ -235,7 +237,7 @@ function draw() {
   const play = S.mode === 'play', dx = play || (S.mode === 'start' && !calm.matches) ? SPEED * acc : 0;
   const x = S.x + dx, far = x * .15 % LOOP, near = x % TURF;
   g.imageSmoothingEnabled = false;
-  fill('#4ec0ca', -TOP, GROUND + TOP);
+  fill(T('#4ec0ca', '#ffb695'), -TOP, GROUND + TOP);
   for (let i = -far; i < W; i += LOOP) paste(city, i, GROUND - SKY);
   for (const p of S.pipes) {
     const l = p.x - PIPE / 2 - dx, top = p.mid - p.gap / 2, bot = p.mid + p.gap / 2;

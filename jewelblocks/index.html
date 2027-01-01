@@ -36,6 +36,7 @@ dt{font-size:20px}dd{margin:0;font-size:46px;line-height:1}
 #home{display:block;width:max-content;min-height:0;margin:12px auto -8px;padding:8px 16px;background:none;border:0;box-shadow:none;font-size:21px}
 @media(max-height:480px){#score{font-size:44px}h1{font-size:34px}p,dl{margin-bottom:8px}}
 </style>
+<script src="/tet.js"></script>
 </head>
 <body>
 <canvas id="c" aria-label="Bàn xếp đá quý 8 nhân 8"></canvas>
@@ -216,14 +217,22 @@ function target() { // khối đang kéo sẽ rơi vào ô nào: ô gần nhất
   for (const [x, y] of spots(S.b, m)) { const d = Math.hypot(x - fx0, y - fy0); if (d < near) { near = d; out = [x, y]; } }
   return out;
 }
+let giay = null; // nền đỏ rải hoa mai, vẽ một lần
+function nenTet() {
+  if (giay) return giay;
+  const c = document.createElement('canvas'), z = Math.max(2, Math.round(devicePixelRatio * 2)), n = 40 * z; c.width = c.height = n;
+  const p = c.getContext('2d'); p.imageSmoothingEnabled = false; p.fillStyle = '#9c1824'; p.fillRect(0, 0, n, n); p.globalAlpha = .22;
+  p.drawImage(TET.mai, 4 * z, 5 * z, 7 * z, 7 * z); p.drawImage(TET.mai, 24 * z, 25 * z, 7 * z, 7 * z);
+  return giay = g.createPattern(c, 'repeat');
+}
 function draw(now) {
   const { s, x: bx, y: by } = L;
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.fillStyle = '#5a1530'; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = window.TET ? nenTet() : '#5a1530'; g.fillRect(0, 0, cv.width, cv.height);
   g.fillStyle = '#2c0a18'; g.fillRect(bx - L.p, by - L.p, s * N + L.p * 2, s * N + L.p * 2);
   g.fillStyle = '#ffc83d'; g.fillRect(bx - L.p, by - L.p, s * N + L.p * 2, Math.max(1, L.p * .3)); // viền vàng của hộp nữ trang
   const gap = Math.max(1, Math.round(s * .03));
-  g.fillStyle = '#451024';
+  g.fillStyle = window.TET ? '#4c0c18' : '#451024';
   for (let k = 0; k < N * N; k++) g.fillRect(bx + k % N * s + gap, by + Math.floor(k / N) * s + gap, s - gap * 2, s - gap * 2);
 
   const to = target(), p = drag && S.hand[drag.i];

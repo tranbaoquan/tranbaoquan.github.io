@@ -62,6 +62,7 @@ p{margin:0 0 14px;text-wrap:pretty}
 @media(max-width:380px){#hud{gap:9px;font-size:25px}}
 @media(max-height:480px){h1{font-size:34px}p{margin-bottom:8px}#panel{width:min(640px,calc(100% - 24px))}#levels{grid-template-columns:1fr 1fr}}
 </style>
+<script src="/tet.js"></script>
 </head>
 <body>
 <canvas id="c" aria-label="Màn chơi"></canvas>
@@ -285,7 +286,7 @@ function veTroi(khu, w, h) { const c = taoCv(w, h), g = c.getContext('2d', { alp
   if (khu !== 1) { g.fillStyle = khu ? '#fff0c0' : '#fff6c8'; const X = w * .78 | 0, Y = h * .2 | 0, r = khu ? 20 : 13; for (let y = -r; y <= r; y++) { const z = Math.sqrt(r * r - y * y) | 0; g.fillRect(X - z, Y + y, z * 2, 1); } } else for (let i = 0; i < 40; i++) { g.fillStyle = i % 3 ? '#4d437a' : '#7f74b0'; g.fillRect(bam(i, 1) * w, bam(i, 2) * h * .8, 1 + (i & 1), 1); } return c; }
 function veDoi(khu, lop) { const W = 512, H = 200, c = taoCv(W, H), g = c.getContext('2d'), K = KHU[khu]; const f = x => { const a = x / W * TAU; return lop ? 90 - Math.sin(a * 3 + 1) * 20 - Math.sin(a * 5) * 9 : 70 - Math.sin(a * 2) * 26 - Math.sin(a * 7 + 2) * 7; };
   for (let x = 0; x < W; x++) { const y = Math.round(khu === 1 ? f(x) - Math.abs((x % 64) - 32) * .7 : f(x)); g.fillStyle = lop ? K.gan : K.xa; g.fillRect(x, y, 1, H - y); if (lop && !khu) { g.fillStyle = '#7cc694'; if ((y + (x >> 5)) % 1 === 0) for (let q = y + 12; q < H; q += 14) g.fillRect(x, q + Math.round(Math.sin(x / 40 + q) * 2), 1, 2); } }
-  if (lop && khu !== 1) for (let i = 0; i < 9; i++) { const x = 20 + i * 57 + bam(i, 5) * 20 | 0, y = f(x) | 0; g.fillStyle = khu ? '#9a5a80' : '#4c9c6c'; g.fillRect(x, y - 9, 2, 11); for (const [a, b, r] of [[-5, -15, 12], [-7, -12, 16], [-4, -18, 8]]) g.fillRect(x + a + 1, y + b, r, 6); } return c; }
+  if (lop && khu !== 1) for (let i = 0; i < 9; i++) { const x = 20 + i * 57 + bam(i, 5) * 20 | 0, y = f(x) | 0; g.fillStyle = khu ? '#9a5a80' : globalThis.TET ? '#f58fb0' : '#4c9c6c'; g.fillRect(x, y - 9, 2, 11); for (const [a, b, r] of [[-5, -15, 12], [-7, -12, 16], [-4, -18, 8]]) g.fillRect(x + a + 1, y + b, r, 6); } return c; }
 function veMay(khu) { const c = taoCv(70, 26), g = c.getContext('2d'); if (!KHU[khu].may) return c; g.fillStyle = KHU[khu].may; for (const [x, y, w, h] of [[8, 14, 54, 8], [4, 16, 62, 5], [18, 7, 22, 10], [22, 4, 13, 6], [38, 10, 17, 8]]) g.fillRect(x, y, w, h); return c; }
 const KH = 256; // bề ngang mỗi mảnh nền vẽ sẵn
 function veDat(L, i, tren) { // mảnh đất thứ i, một điểm ảnh ứng với một đơn vị trong màn

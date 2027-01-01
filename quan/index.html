@@ -96,6 +96,7 @@ body>.coin{position:fixed;left:0;top:0;z-index:15;width:20px;height:20px;backgro
 .sub::before{content:"Ăn được "}.mui{display:flex;align-items:center;gap:10px;min-width:130px;justify-content:center}.mui svg{width:24px;height:24px}
 @media(max-width:640px) and (orientation:portrait){.san{aspect-ratio:7.3/4.4}.soi em{width:48%}.qt .soi em,.qp .soi em{width:44%}.o i{font-size:23px}}
 </style>
+<script src="/tet.js"></script>
 </head>
 <body>
 <main id="menu"><section class="panel">
@@ -298,7 +299,7 @@ function hub(cfg, inbox, onMsg, onReady) {
         if (buf.length < i + n) return;
         const type = buf[0] >> 4, body = buf.subarray(i, i + n); buf = buf.slice(i + n);
         if (type === 2) { if (body[1]) return lost(w); w.send(packet(130, [0, 1, ...str(inbox), 0])); }
-        else if (type === 9) { ready = true; wait = 1000; onReady(); }
+        else if (type === 9) { if (body[2] & 128) return lost(w); ready = true; wait = 1000; onReady(); }
         else if (type === 3) { let m = null; try { m = JSON.parse(dec.decode(body.subarray(2 + (body[0] << 8 | body[1])))); } catch {} if (m && typeof m === 'object') onMsg(m); }
       }
     };
@@ -314,6 +315,7 @@ function hub(cfg, inbox, onMsg, onReady) {
       if (!probe && now - rx > 12000) { if (!ready) return lost(ws); probe = now; ws.send(new Uint8Array([192, 0])); }
     },
     retry() { next = 0; wait = 1000; },
+    reset() { if (ready) { lost(ws); next = 0; } }, // bỏ đường đang mở, nối lại từ đầu
     stop() { dead = true; const w = ws; ws = null; ready = false; try { w?.close(); } catch {} },
   };
 }
