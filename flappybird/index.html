@@ -423,7 +423,7 @@ function veSkin() {
 SKINS.forEach((s, i) => { // hàng trên là vật, hàng dưới là chibi, cùng cột cùng người
   const b = document.createElement('button'); let c;
   if (s.ve) { // ô chọn chỉ lấy phần có hình
-    const a = inHinh(s, .5, .5), w = s.id === 'cortis' ? [20, 18, 212, 184] : s.id.endsWith('-cuoi') ? [20, 16, 244, 286] : [20, 16, 244, 280];
+    const a = inHinh(s, .5, .5), w = s.id === 'cortis' ? [20, 18, 212, 184] : s.id.endsWith('-cuoi') ? [14, 8, 244, 306] : [16, 8, 244, 288];
     c = document.createElement('canvas'); c.width = w[2] / 2; c.height = w[3] / 2; c.getContext('2d').drawImage(a, -w[0] / 2, -w[1] / 2); c.className = 'nguoi';
   } else { c = document.createElement('canvas'); c.width = 36; c.height = 26; c.getContext('2d').drawImage(chim[1], 0, 0); }
   b.type = 'button'; b.setAttribute('aria-label', s.ten);
