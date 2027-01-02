@@ -37,9 +37,9 @@ dt{font-size:20px}dd{margin:0;font-size:52px;line-height:1}
 #go{background:#b8400e;color:#fff;font-size:26px;padding:6px 28px}
 @media(max-height:480px){#score{font-size:44px}#panel{padding:12px 18px}h1{font-size:28px}p{margin-bottom:8px}dl{margin-bottom:8px}dd{font-size:30px}}
 #skin{margin:0 0 12px}#skin[hidden]{display:none}#chon{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:0 -8px 4px}
-#chon button{background:none;border:2px solid transparent;box-shadow:none;padding:0;height:46px;display:grid;place-items:center}#chon button[aria-pressed=true]{background:#fff;border-color:#543847}
-#chon button:focus-visible{outline-color:#543847;outline-offset:0}#chon canvas{position:static;width:44px;height:38px;max-width:100%;object-fit:contain}#ten{font-size:24px;line-height:1}
-@media(max-height:480px){#skin{margin-bottom:8px}#ten,.start #msg{display:none}#chon button{height:42px}}
+#chon button{background:none;border:2px solid transparent;box-shadow:none;padding:0;height:56px;display:grid;place-items:center}#chon button[aria-pressed=true]{background:#fff;border-color:#543847}
+#chon button:focus-visible{outline-color:#543847;outline-offset:0}#chon .nguoi{image-rendering:auto}#chon canvas{position:static;width:46px;height:50px;max-width:100%;object-fit:contain;cursor:pointer}#ten{font-size:24px;line-height:1}
+@media(max-height:480px){#skin{margin-bottom:8px}#ten,.start #msg{display:none}#chon button{height:48px}#chon canvas{height:44px}}
 #home{display:block;width:max-content;margin:12px auto -8px;padding:8px 16px;color:#543847;font-size:21px}
 #home[hidden]{display:none}
 </style>
@@ -108,7 +108,7 @@ function addPipe(x) {
 
 function start() {
   Object.assign(S, { mode: 'play', y: 200, v: FLAP, score: 0, pipes: [], flap: 0, record: false });
-  vet.length = 0; addPipe(Math.max(W, birdX() + 300));
+  addPipe(Math.max(W, birdX() + 300));
   ui();
 }
 
@@ -131,17 +131,18 @@ function die() {
 function step() {
   S.t += DT; S.flap += DT;
   if (S.mode === 'start') {
-    if (!calm.matches) { S.x += SPEED * DT; S.y = cho + Math.sin(S.t * 6) * 6; }
-    return;
+    if (!calm.matches) S.x += SPEED * DT;
+    phong = 1; return;
   }
   if (S.mode === 'pause') return;
+  phong = calm.matches ? 0 : Math.max(0, phong - DT / .35);
   S.v = Math.min(S.v + GRAVITY * DT, 480);
   S.y += S.v * DT;
   if (S.mode === 'dead') { if (S.y > GROUND - R) { S.y = GROUND - R; S.v = 0; } return; }
   if (S.y < R - TOP) { S.y = R - TOP; S.v = 0; }
 
   const move = SPEED * DT, bx = birdX();
-  S.x += move; vet.push(S.y); if (vet.length > 56) vet.shift();
+  S.x += move;
   for (const p of S.pipes) {
     p.x -= move;
     if (!p.done && p.x + PIPE / 2 < bx) {
@@ -193,77 +194,239 @@ const BIRD = [
   '    kkkkkk       '];
 const WING = [' kkkk ', 'kwwwwk', 'kwwwlk', ' kkkk '];
 const INKS = { k: INK, y: '#f8c52c', l: '#fbe98a', o: '#e8862a', w: '#ffffff', r: '#f0532d' };
-// Mỗi bộ: mau đổi bảng màu, them là các mảnh vẽ đè [cột, hàng, hình], sau là mảnh nằm sau lưng
-const MUI = [14, 6, ['kkk', 'kkk']];
-const SKINS = [
-  { id: 'goc', ten: 'Chim vàng' },
-  { id: 'martin', ten: 'Martin', mau: { k: '#4a1418', y: '#e23b3b', l: '#ff8a7a', o: '#a8202c', r: '#ffb3a0', W: '#ffd9cc', L: '#ff8a7a' },
-    sau: [[4, -4, ['kkkk  ', 'koook ', ' koook', '  kook', '  kook']]], them: [[0, -3, ['kkkkk   ', 'kyyyykk ', ' kooyyyk', '  kkooyyk', '    kkyyy']], MUI] },
-  { id: 'james', ten: 'James', mau: { k: '#1f3a24', y: '#3fa64b', l: '#ffffff', o: '#26733a', r: '#ffc22e', W: '#8fe07f', L: '#3fa64b', c: '#d5e6dc' },
-    sau: [[1, -2, ['   kk kk ', '  kwwkwwk', ' kwwwwwww', 'kkwwwwwww', ' kcwwwwww']]],
-    them: [[2, 0, ['   www', ' wwwwww', 'kwwwww', 'wwwwww', 'cwwwww', 'ywcwwcw', 'yycyycy']], [9, 1, ['kkk', '  kkk']], [14, 7, ['rrk', 'krk', 'rrk', 'rk ', 'k  ']]] },
-  { id: 'juhoon', ten: 'Juhoon', mau: { k: '#17305e', y: '#62b6f5', l: '#b9e4ff', o: '#3d86d6', r: '#9ad6ff', W: '#b9e4ff', L: '#62b6f5', s: '#2450a8', S: '#4b7fe0', h: '#a9c8ff' },
-    canh: 3, them: [[-2, -2, ['   kkkkk  ', '  khSSSSk ', ' khSsSSsSk', 'kSSsssSssk', 'kSSSsSSSsk', 'kSSsssSssk', 'khhhhhhhhk', ' kkkkkkkk ']]] },
-  { id: 'seonghyeon', ten: 'Seonghyeon', mau: { k: '#17151d', y: '#4b4858', l: '#77738a', o: '#353240', r: '#f4f1ee', W: '#77738a', L: '#4b4858', p: '#e79a9a' },
-    sau: [[-3, 3, [' kk    ', 'kwwk   ', 'kwwyk  ', ' kwyyk ', '  kyyyk', '   kkkk']]], them: [[3, -4, ['k    k  ', 'kk   kk ', 'kyk  kyk', 'kpykkkpyk', 'kppyykppyk', 'kyyyyyyyy']], MUI] },
-  { id: 'keonho', ten: 'Keonho', mau: { y: '#ffd95a', l: '#fff3b8', o: '#f0ae3c', r: '#fff6dc', W: '#fff6dc', L: '#ffe48a', b: '#b06a34', B: '#8a4c24', t: '#ff7d92' },
-    them: [[2, -1, ['  kkkk ', ' kbbbbk', 'kbbbbbk', 'kbbbbk ', 'kBbbbk ', 'kBBbk  ', ' kkk   ']], [14, 6, ['kkk', 'kkk']], [11, 10, ['kttk', 'kttk', ' kk ']]] },
-  { id: 'cortis', ten: 'Cortis', dai: ['#e23b3b', '#ffd23d', '#3fa64b', '#3d86d6', '#2b2833'], mau: { W: '#ffffff', L: '#dcdcdc', k: '#2b2833', r: '#ffffff' } }];
-// Chibi bay ngang: một người mẫu chung, mỗi bạn khác tóc, áo và phụ kiện. h tóc, f da, a áo, b quần, s giày
-const NGUOI = [
-  '          kkkkkkkk    ',
-  '        kkhhhhhhhhkk  ',
-  '       khhhHHHhhhhhhk ',
-  '       khhhhhhhhhhhhk ',
-  '       khhhffffffffhk ',
-  '       khhffffffffffk ',
-  '       khhffeffffeffk ',
-  '       khhffeffffeffk ',
-  '   kkkkkhfppffffffppk ',
-  ' kkaaaaakkfffmmfffkk  ',
-  'kbbbaaaaaakkkkkkkk    ',
-  'ksbbbAAAAAAffk        ',
-  ' kkkkkkkkkkkk         '];
-const DA = { k: '#3a2530', f: '#ffe0c8', p: '#ff9fa0', e: '#2b1d28', m: '#c8505a', s: '#ffffff', b: '#3b4a6b', W: '#ffffff', L: '#dfe8f5' };
-const chibi = (id, ten, mau, them, sau) => ({ id: id + '-chibi', ten: ten + ' chibi', nguoi: true, mau: { ...DA, ...mau }, them, sau });
-SKINS.push(
-  chibi('martin', 'Martin', { h: '#f0c766', H: '#fff0b0', a: '#e23b3b', A: '#a8202c', w: '#ffffff', y: '#e23b3b', o: '#a8202c' },
-    [[6, 4, ['hffhhffhhf']], [1, 4, ['  hh', ' khh', 'khhh', ' kkh']], [3, -2, ['   kkkkkkk   ', ' kkyyyyyyykk ', 'kyyyyywwyyyyk', 'kyyyyywwyyyykkk', 'kooooooooooyyyyk', ' kkkkkkkkkkkkkk']]]),
-  chibi('james', 'James', { h: '#2b2630', H: '#5a5266', a: '#3fa64b', A: '#26733a', y: '#3fa64b', w: '#ffffff', W: '#8fe07f', L: '#3fa64b' },
-    [[6, 3, ['hhhhffhhhh', 'hhhffffhhh']], [4, 2, ['yyyyyyyyyyyy']]], [[0, -4, [' kk    ', 'kwwk   ', 'kwwwk  ', ' kwwok ', ' kkwook', '   kooy', '    kyy']]]),
-  chibi('juhoon', 'Juhoon', { h: '#6a4230', H: '#9a6a4c', a: '#62b6f5', A: '#3d86d6', S: '#4b7fe0', g: '#2450a8', j: '#b9e4ff' },
-    [[6, 3, ['hhhhhhhhhh', 'hhhfhhhfhh']], [-4, 0, ['  kkkkk', ' kSSSSSk', 'kSSggSSk', 'kSgSSgSk', 'kSgSSgSk', 'kSSggSSk', 'kjjjjjjk', ' kkkkkk']]]),
-  chibi('seonghyeon', 'Seonghyeon', { h: '#c9cfdc', H: '#ffffff', a: '#4b4858', A: '#2b2833', b: '#77738a', y: '#4b4858', q: '#e79a9a', w: '#ffffff' },
-    [[6, 3, ['hhhhhhhhff', 'hhhhhfffff', 'h']], [4, -4, [' k    ', ' kk   ', ' kyk  ', 'kyqyk ', 'kyqqyk']], [11, -4, ['   k ', '  kk ', ' kyk ', 'kyqyk', 'kqqyk']]], [[-4, 2, [' kkk ', 'kwwk ', 'kwyyk', ' kyyk', ' kyyk', '  kyyk', '   kyy']]]),
-  chibi('keonho', 'Keonho', { h: '#8a5232', H: '#c08858', a: '#ffd23d', A: '#e8a020', y: '#ffe9a8', o: '#e8b860' },
-    [[6, 3, ['hhhhffhhhh', 'hhffffffhh']], [7, -2, [' kk kk ', 'khhkhhk', 'hhhhhhh']], [1, 0, ['  kkk', ' kyyy', 'kyyyk', 'kyyyk', 'kooyk', ' kkk ']], [14, 0, ['kkk', 'yyk', 'kyk', 'kyk', 'kok', ' k ']]]));
-SKINS.find(s => s.id === 'juhoon-chibi').canh = 3; // cánh thấp xuống cho thấy mai rùa
-const OX = 4, OY = 5; // chừa chỗ cho tai và đuôi
-for (const s of SKINS) s.hinh = [2, 4, 6].map(wy => sprite(44, 38, box => { // ba khung hình vỗ cánh
-  const M = { ...INKS, W: INKS.w, L: INKS.l, ...s.mau };
-  const put = (ox, oy, rows) => rows.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (!M[ch]) return;
-    const c = s.dai && 'ylo'.includes(ch) ? s.dai[Math.min(4, Math.floor((x + (y > 5 ? 1 : 0)) / 2.2))] : M[ch];
-    box(c, (x + ox + OX) * 2, (y + oy + OY) * 2, 2, 2);
-  }));
-  if (s.dai) [[1, 0, 3, 3], [5, -1, 2, 3], [-1, 6, 3, 3], [3, 10, 3, 3], [7, 11, 3, 2]].forEach(([x, y, w, h], i) => box(s.dai[[0, 1, 0, 2, 3][i]], (x + OX) * 2, (y + OY) * 2, w * 2, h * 2)); // màu lem ra ngoài viền
-  s.sau?.forEach(m => put(...m));
-  if (s.nguoi) put(-4, -1, NGUOI); else put(0, 0, BIRD);
-  s.them?.forEach(m => put(...m));
-  put(s.nguoi ? -2 : 0, wy + (s.canh || (s.nguoi ? 1 : 0)), WING.map(d => d.replace(/w/g, 'W').replace(/l/g, 'L')));
+// Cortis Ball: cục bông bạc hà, gai kem sau lưng. Vỗ thì gai xoè và há mồm
+const BONG = {
+  baHa: ['#c4fbe9', '#93ead2', '#62cbb0', '#4fa890', '#d6fff166', '#3fa88a44'], do: ['#ff9a8c', '#ee4f49', '#c52a33', '#8f1a26', '#ffc2b866', '#8f1a2644'],
+  xanh: ['#bfe2ff', '#74b6f5', '#4a8ddb', '#2f64a8', '#dff0ff66', '#2f64a844'], den: ['#7d788a', '#4a4654', '#2e2b36', '#17151c', '#a8a3b555', '#0f0d1466'],
+  vang: ['#fff3a8', '#ffd84f', '#f2b22c', '#b57812', '#fff9d266', '#b5781244'] };
+function veBong(q, canh, mau = BONG.baHa, dich = 0) { // mau: sáng, giữa, tối, viền, sợi lông sáng, sợi lông tối. dich: đẩy mặt sang phải khi chở người
+  const [m1, m2, m3, mv, l1, l2] = mau;
+  q.lineJoin = q.lineCap = 'round';
+  const net = (d, c, w) => { q.strokeStyle = c; q.lineWidth = w; q.stroke(new Path2D(d)); }, mo = .5 - canh; // mo: 0 khép, 1 há to
+  const tron = (x, y, rx, ry, xoay, c) => { q.fillStyle = c; q.beginPath(); q.ellipse(x, y, rx, ry, xoay, 0, 7); q.fill(); };
+  // gai sau lưng, mỗi cái một cỡ
+  [[-3.5, 20, 11], [-3.02, 25, 13], [-2.5, 25, 13], [-1.98, 23, 13], [-1.5, 19, 12], [-.72, 11, 8]].forEach(([g, dai, rong]) => {
+    const a = g + (mo - .5) * .16, x = 112 + Math.cos(a) * 73, y = 100 + Math.sin(a) * 64;
+    q.save(); q.translate(x, y); q.rotate(a);
+    const p = new Path2D(`M-8 ${-rong * .6} C${dai * .35} ${-rong * 1.05} ${dai} ${-rong * 1.15} ${dai} 0 C${dai} ${rong * 1.15} ${dai * .35} ${rong * 1.05} -8 ${rong * .6}Z`);
+    q.strokeStyle = mv; q.lineWidth = 9; q.stroke(p); const k = q.createLinearGradient(0, 0, dai, 0); k.addColorStop(0, '#e6efbf'); k.addColorStop(.6, '#fbfde0'); q.fillStyle = k; q.fill(p); q.restore();
+  });
+  // thân: mép xù như lông
+  let d = ''; const N = 46;
+  for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, b = a - Math.PI / N, h = i % 3 ? 1.045 : 1.075, X = (t, k) => `${(112 + Math.cos(t) * 74 * k).toFixed(1)} ${(100 + Math.sin(t) * 64 * k).toFixed(1)}`; d += i ? `Q${X(b + .05, h)} ${X(a, 1)}` : `M${X(a, 1)}`; }
+  const than = new Path2D(d + 'Z'), m = q.createRadialGradient(128, 66, 8, 112, 100, 84);
+  m.addColorStop(0, m1); m.addColorStop(.55, m2); m.addColorStop(1, m3);
+  q.strokeStyle = mv; q.lineWidth = 9; q.stroke(than); q.fillStyle = m; q.fill(than);
+  q.save(); q.clip(than); // sợi lông
+  for (let i = 0; i < 90; i++) { const a = rnd(i + 7) * 6.28, k = .35 + rnd(i + 99) * .62, x = 112 + Math.cos(a) * 74 * k, y = 100 + Math.sin(a) * 64 * k, l = 5 + rnd(i + 31) * 6; net(`M${x} ${y} q${Math.cos(a) * l * .4 - 2} ${Math.sin(a) * l * .4 + 1} ${Math.cos(a) * l} ${Math.sin(a) * l + 2}`, i % 2 ? l1 : l2, 2); }
+  q.restore();
+  q.save(); q.translate(dich, 0);
+  // mắt to có mảng kem, mắt nhỏ không có
+  const mk = new Path2D('M134 50 C146 42 164 46 170 58 C176 70 172 84 160 85 C148 87 134 84 131 72 C129 62 129 54 134 50Z');
+  q.strokeStyle = '#cfdca0'; q.lineWidth = 5; q.stroke(mk); q.fillStyle = '#fbfde0'; q.fill(mk);
+  if (mau === BONG.den) tron(106, 78, 15, 11.5, -.15, '#8b8698');
+  tron(151, 67, 10, 9, -.2, '#0d211c'); tron(154, 63.5, 3.6, 2.8, -.3, '#ffffff'); tron(106, 78, 12, 8.5, -.15, '#0d211c'); tron(103, 75, 4.4, 2.8, -.3, '#ffffff');
+  // miệng
+  const h = 20 + mo * 24;
+  q.fillStyle = '#0d211c'; const mg = new Path2D(`M104 104 C112 95 124 101 131 99 C136 88 149 88 153 97 C161 94 173 96 171 107 C170 ${104 + h * .7} 150 ${104 + h} 126 ${104 + h} C104 ${104 + h} 95 ${100 + h * .5} 104 104Z`); if (mau === BONG.den) { q.strokeStyle = '#8b8698'; q.lineWidth = 5; q.stroke(mg); } q.fill(mg);
+  if (mo > .3) tron(128, 99 + h, 15, 4 + mo * 3, -.08, '#e8707a');
+  q.restore();
+  if (!dich) net('M68 92 Q64 100 67 108 M78 90 Q74 99 77 108 M88 91 Q85 98 87 105', mv, 2.6);
+}
+/* ---- Nhân vật nét mượt: vẽ sẵn ra ảnh theo đúng cỡ màn hình ---- */
+function but(q) { // vài nét bút dùng chung
+  q.lineJoin = q.lineCap = 'round';
+  const net = (d, c, w) => { q.strokeStyle = c; q.lineWidth = w; q.stroke(new Path2D(d)); };
+  return { net, P: d => new Path2D(d), doc: (a, b, c, d) => { const g = q.createLinearGradient(0, a, 0, b); g.addColorStop(0, c); g.addColorStop(1, d); return g; }, to: (d, c, v) => { q.fillStyle = c; q.fill(new Path2D(d)); if (v) net(d, v, 2.4); } };
+}
+const GOC = .42; // đầu quay sang phải chừng này (radian)
+const quay = x => { const u = (x - 121) / 54; return Math.abs(u) >= 1 ? x : 121 + 54 * Math.sin(Math.min(1.5, Math.asin(u) + GOC)); };
+function veDau(q, n, A) { // mặt nhìn về hướng bay
+  const { net, P, doc, to } = but(q), DA = '#b0654c', dai = n.dai || 112;
+  to('M100 114 L128 120 L127 140 Q112 146 98 138Z', '#f3bfa4');
+  if (A.khan) { to('M92 134 Q112 148 136 136 L134 146 L128 158 L117 150 L96 145Z', A.khan[0], A.khan[1]); net('M104 143 L114 146 M128 142 L126 150', A.khan[1], 1.8); }
+  const T = n.toc, nh = q.createLinearGradient(95, 8, 135, 128); nh.addColorStop(0, T[1]); nh.addColorStop(.5, T[4] || T[0]); nh.addColorStop(1, T[0]);
+  const lon = l => { const [a, b, x, y, c, d, k = 0] = l, m = (x1, y1, s) => [(x1 + x) / 2 - (y - y1) * s, (y1 + y) / 2 + (x - x1) * s], [p, r] = m(a, b, k + .14), [u, v] = m(c, d, k - .14); return `M${a} ${b} Q${p} ${r} ${x} ${y} Q${u} ${v} ${c} ${d}`; };
+  const mang = (khoi, ls) => { if (khoi) net(khoi + 'Z', T[2], 5); ls.forEach(l => net(lon(l) + 'Z', T[2], 5)); if (khoi) to(khoi + 'Z', nh); ls.forEach(l => { to(lon(l) + 'Z', nh); net(lon(l), T[2] + 'aa', 1.5); }); };
+  // gáy
+  mang(`M72 66 C60 78 60 98 68 ${dai - 4} C80 ${dai + 8} 100 ${dai + 4} 108 96 L108 60`, n.gay);
+  const mat = 'M90 72 C88 96 94 113 110 125 C119 132 127 136 134 135 C143 134 151 127 156 119 C160 113 161 107 163 101 C167 97 167 92 163.500 86 C165 80 165 75 164 70 C160 42 146 30 121 30 C98 30 90 44 90 72Z';
+  to(mat, doc(60, 135, '#fff0e4', '#ffe0cc'), DA);
+  q.save(); q.clip(P(mat)); q.fillStyle = '#f0b79c77'; q.fill(P(n.bong || 'M80 40 L172 40 L172 76 C150 84 110 88 80 84Z'));
+  const g = q.createRadialGradient(114, 113, 0, 114, 113, 13); g.addColorStop(0, '#ff8f8fa8'); g.addColorStop(1, '#ff8f8f00'); q.fillStyle = g; q.fillRect(100, 99, 28, 28); q.restore();
+  // mắt: bên gần to, bên xa hẹp lại
+  const M = n.mat;
+  for (const s of [-1, 1]) { const xa = s > 0, x = xa ? 152 : 121, y = 98, w = (M.rong || 11) * (xa ? .7 : 1), h = M.cao || 12, d = -M.xep, k = xa ? .7 : 1, X = v => x + s * v * k;
+    const e = `M${x - s * w} ${y + 1} C${X(-7)} ${y - h - 2} ${X(5)} ${y - h - 2} ${x + s * w} ${y - 2 + d} C${x + s * w} ${y + h - 3} ${X(-6)} ${y + h + 1} ${x - s * w} ${y + 1}Z`;
+    to(e, '#fff'); q.save(); q.clip(P(e)); const c = x + 2.5;
+    const g = q.createLinearGradient(0, y - 11, 0, y + 12); g.addColorStop(0, '#22130f'); g.addColorStop(.5, M.mau[0]); g.addColorStop(1, M.mau[1]); q.fillStyle = g; q.beginPath(); q.ellipse(c, y, 8.4 * (xa ? .78 : 1), 12, 0, 0, 7); q.fill();
+    q.fillStyle = '#1a0e0c'; q.beginPath(); q.ellipse(c + .5, y - 1, 4 * k, 6, 0, 0, 7); q.fill(); q.fillStyle = '#5a2e2233'; q.fillRect(x - 14, y - 16, 28, 8); q.restore();
+    q.fillStyle = '#fff'; q.beginPath(); q.ellipse(c + 2.8 * k, y - 4.6, 3 * k, 3.6, 0, 0, 7); q.fill(); q.beginPath(); q.ellipse(c - 3.4 * k, y + 5, 1.7 * k, 1.8, 0, 0, 7); q.fill();
+    to(`M${x - s * (w + .5)} ${y + 1} C${X(-7)} ${y - h - 4.5} ${X(5)} ${y - h - 5} ${x + s * (w + 3.5 * k)} ${y - 3.5 + d} C${x + s * w} ${y - 3 + d} ${X(4)} ${y - h + .5} ${x - s * (w + .5)} ${y + 1}Z`, '#2a1717');
+    net(`M${X(-6)} ${y - h - 5} Q${X(2)} ${y - h - 7.5} ${x + s * w} ${y - h - 1 + d * .6}`, '#c98a70', 1.3); }
+  net('M143 104 Q148 110 143 113', '#d08468', 2);
+  q.save(); q.translate(138, 0); q.scale(.82, 1); q.translate(-121, 0); n.mieng(net, to); q.restore();
+  (n.ruoi2 || []).forEach(([x, y]) => { q.fillStyle = '#5a342a'; q.beginPath(); q.arc(x, y, 1.5, 0, 7); q.fill(); });
+  // tóc trước: mái xoay theo mặt, rồi tóc mai và tai bên gần
+  const mai = n.mai.filter(l => !(l[1] > 55 && l[0] > 155)).map(l => l[1] > 37 && l[3] > l[1] ? [quay(l[0]), l[1], quay(l[2]), l[3], quay(l[4]), l[5], (l[6] || 0) * .8] : l);
+  mang(n.mu ? null : 'M68 80 C56 34 88 13 122 13 C156 13 178 34 169 68 C160 50 146 46 130 47 C112 48 104 60 101 78 C98 92 92 100 86 104 C76 100 70 92 68 80Z', mai);
+  n.mang.forEach(l => { to(lon(l) + 'Z', nh); net(lon(l), T[2], 2.2); }); // chỉ viền hai cạnh, gốc liền với tóc
+  to('M92 90 C84 82 78 92 82 102 C85 111 93 112 97 106 C99 100 98 94 92 90Z', '#ffd6c0', DA); net('M90 96 Q86 99 90 105', DA, 1.6);
+  if (!n.mu) { q.save(); q.clip(P('M68 80 C56 34 88 13 122 13 C156 13 178 34 169 68 L100 80Z')); net('M78 50 Q88 30 112 26', T[3], 5); net('M123 26 Q140 27 150 36', T[3], 4); q.restore(); }
+  for (const s of [-1, 1]) { const xa = s > 0, k = xa ? .65 : 1, c = xa ? 152 : 121, X = v => c + s * v * k, y = 80 - (M.may0 || 0), d = -M.xep; to(`M${X(-10)} ${y + 1.5} Q${X(2)} ${y - 5 - M.day * .6} ${X(13)} ${y + 1 + d} Q${X(2)} ${y - 4 + M.day * .6} ${X(-10)} ${y + 1.5 + M.day * .5}Z`, n.may2 || T[0]); }
+  if (n.mu) { q.save(); q.translate(-2, 2); q.transform(1, -.05, 0, 1, 0, 6); n.mu(net, to, doc); q.restore(); }
+}
+function veAo(q, A, d, y1, y2) { // thân áo nhìn nghiêng, ngực áo ở bên phải
+  const { net, P, doc, to } = but(q), V = A.vien;
+  to(d, doc(y1, y2, A.ao[0], A.ao[1]), V); q.save(); q.clip(P(d));
+  if (A.trong) { to(`M6 ${y1 - 4} C14 ${y1 + 16} 13 ${y2 - 16} 10 ${y2 + 4} L40 ${y2 + 4} L40 ${y1 - 4}Z`, doc(y1, y2, A.trong[0], A.trong[1]), V); if (A.ke) for (let y = y1 + 8; y < y2; y += 8) net(`M13 ${y} L40 ${y - 2}`, A.ke, 2.6); net(`M-40 ${y2 - 7} L11 ${y2 - 6}`, V + '99', 1.8); }
+  if (A.kieu === 'soc') for (let y = y1 + 10; y < y2; y += 10) net(`M-40 ${y} Q0 ${y + 5} 40 ${y}`, A.soc, 4.6);
+  if (A.kieu === 'the thao') { net(`M-40 ${y1 + 19} L40 ${y1 + 19}`, A.soc, 6.5); net(`M15 ${y1} L14 ${y2}`, V, 2); }
+  if (A.so) { net(`M2 ${y1 + 12} L16 ${y1 + 12} L8 ${y1 + 32}`, A.soc, 5); net(`M-22 ${y1} L-22 ${y2}`, A.soc, 3); }
+  if (A.kieu === 'hoodie') net(`M10 ${y1 + 8} L11 ${y1 + 19} M17 ${y1 + 7} L18 ${y1 + 17}`, A.day, 2.6);
+  net(`M-40 ${y2} L40 ${y2}`, '#00000018', 12); q.restore();
+}
+function veGiay(q, x, y, goc, de) {
+  const { net, to } = but(q); q.save(); q.translate(x, y); q.rotate(goc);
+  to('M-12 -10 L10 -10 C14 -5 26 -4 26 5 L25 8 L-12 8 C-15 2 -15 -4 -12 -10Z', '#fbfbfb', '#6b6470'); net('M-12 4.500 L25 4.500', de, 3); q.restore();
+}
+function veNguoi(q, n, dap) { // lao tới trước, chân đạp về sau, lưng có cánh
+  const { net, doc, to } = but(q), A = n.do, V = A.vien, Q = A.quan;
+  const ong = (d, w, c, v) => { net(d, v, w + 4.6); net(d, c, w); };
+  q.save(); q.translate(16, 4);
+  ong('M118 156 C134 166 146 164 158 154', 17, A.ao[1], V); to('M152 150 C154 142 166 140 171 147 C174 155 166 163 158 161Z', '#ffe3d0', '#b0654c'); // tay xa
+  q.save(); q.translate(108, 138); q.rotate(.72);
+  const k = (dap - .5) * 10;
+  ong(`M8 52 C14 66 ${10 + k} 74 ${-2 + k} 86`, 21, Q[1], Q[2]); veGiay(q, -2 + k, 94, .25, A.de);
+  q.restore();
+  q.save(); q.translate(84, 160); q.rotate(-.5 + dap * .8); q.scale(-1.1, 1.1); // cánh
+  to('M0 8 C10 20 34 24 52 14 C70 4 84 -14 84 -34 C74 -26 66 -26 58 -30 C50 -34 40 -32 32 -24 C20 -14 4 -8 0 8Z', doc(-34, 20, '#ffffff', '#d3e0f5'), '#7d8fb5'); net('M74 -20 C64 -4 48 6 28 8 M56 -24 C48 -12 36 -4 18 -2', '#aebfdf', 2.4); q.restore();
+  q.save(); q.translate(108, 138); q.rotate(.72);
+  ong(`M-8 52 C-10 68 ${-12 - k} 76 ${-12 - k} 92`, 22, Q[0], Q[2]); veGiay(q, -12 - k, 101, .35, A.de);
+  veAo(q, A, 'M-18 -4 C-27 14 -27 38 -23 58 Q0 64 22 58 C27 38 26 14 16 -4Z', -4, 60); q.restore();
+  ong('M100 152 C102 172 116 180 134 172', 19, A.ao[0], V); net('M126 165 L133 182', V, 2); to('M132 164 C138 158 150 162 149 171 C148 180 138 182 132 179Z', '#ffe3d0', '#b0654c');
+  q.restore(); q.save(); q.translate(16, 4); veDau(q, n, A); q.restore();
+}
+function veCuoi(q, n, dap) { // ngồi trên Ball màu riêng, mặc đồ khác
+  const { net, doc, to } = but(q), A = n.do2, V = A.vien, T = A.tay || A.ao, Q = A.quan;
+  const ong = (d, w, c, v) => { net(d, v, w + 4.6); net(d, c, w); };
+  q.save(); q.translate(125 - 112, 216 - 100); veBong(q, .5 - dap, BONG[n.ball], 9); q.restore();
+  q.save(); q.translate(-26, dap * 3);
+  ong('M112 150 C128 156 140 158 150 164', 15, T[1], V);
+  q.save(); q.translate(108, 138); q.rotate(.12); veAo(q, A, 'M-20 -4 C-29 10 -29 28 -26 44 Q0 52 22 44 C26 28 25 10 16 -4Z', -4, 46); q.restore();
+  const d = `M104 180 C122 180 124 194 ${112 - dap * 6} 216`; ong(d, 23, doc(176, 220, Q[0], Q[1]), Q[2]); veGiay(q, 111 - dap * 7, 225, .1 + dap * .35, A.de);
+  ong('M98 151 C100 170 118 176 138 170', 18, T[0], V); to('M134 163 C140 157 151 160 151 168 C151 177 141 180 134 177Z', '#ffe3d0', '#b0654c');
+  veDau(q, n, {}); q.restore();
+}
+const KHOI = 'M70 82 C58 34 88 13 122 13 C158 13 184 36 172 82 C168 70 164 60 156 54 C136 44 104 44 86 54 C78 60 74 70 70 82Z';
+// Tóc: mỗi lọn là [gốc trái, ngọn, gốc phải, độ cong]. do: đồ thường, do2: đồ lúc cưỡi Ball
+const NGUOI = {
+  martin: { gay: [[64, 84, 54, 112, 84, 108, .15], [72, 96, 68, 126, 96, 112, .1], [88, 100, 90, 124, 106, 104, 0]], mang: [[92, 58, 99, 100, 110, 58, .06], [80, 56, 84, 92, 100, 58, .06]], dai: 112, ball: 'do',
+    toc: ['#a88a6c', '#ecd8bb', '#6d5340', '#fff3dd', '#cbae8c'],
+    khoi: KHOI,
+    sau: [[72, 76, 58, 116, 88, 108, 0.15], [76, 84, 70, 126, 94, 116, 0.1], [170, 76, 184, 114, 156, 108, -0.15], [166, 84, 172, 124, 148, 116, -0.1]],
+    mai: [[92, 20, 76, 2, 108, 16, -0.1], [118, 14, 124, -3, 136, 16, 0.1], [140, 16, 166, 6, 156, 24, 0.15], [66, 50, 50, 62, 74, 72, -0.1], [172, 48, 192, 58, 172, 70, 0.1], [67, 60, 66, 96, 80, 66, 0.05], [175, 60, 177, 94, 162, 66, -0.05], [70, 50, 76, 80, 94, 46, 0.1], [158, 48, 168, 78, 174, 52, -0.05], [146, 44, 160, 74, 166, 46, -0.1], [82, 44, 87, 76, 106, 42, 0.14], [132, 42, 150, 74, 156, 44, -0.14], [98, 40, 100, 78, 122, 40, 0.16], [112, 40, 117, 68, 132, 40, 0.1], [122, 40, 138, 72, 146, 41, -0.14]],
+    may2: '#7d624c',
+    do: { ao: ['#f04a42', '#cf2b2b'], trong: ['#35343e', '#24232b'], co: '#33323c', vien: '#651a22', hinh: '#d8d8e2', quan: ['#6f86ad', '#5a7098', '#33415f'], de: '#f04a42' },
+    do2: { kieu: 'hoodie', ao: ['#ffd35a', '#f2b02e'], vien: '#8a5a12', day: '#fff8e0', quan: ['#4a4a57', '#393945', '#1f1f28'], de: '#ffd35a' },
+    cao: 12,
+    mat: { xep: 1.5, cao: 10.5, day: 3.2, mau: ['#7a5136', '#c89468'] },
+    mieng: net => net('M113 121 Q121 125 130 119', '#b0503f', 2.3) },
+  james: { gay: [[64, 74, 54, 92, 74, 98, .1], [70, 90, 68, 110, 90, 104, .1]], mang: [[90, 56, 97, 88, 106, 56, .04]], dai: 100, ball: 'baHa',
+    toc: ['#a5682f', '#f0bd76', '#6a3d18', '#ffe0ab', '#cf9049'],
+    bong: 'M70 30 L172 30 L172 66 C150 72 96 72 70 68Z',
+    khoi: 'M72 74 C60 32 90 14 122 14 C156 14 182 34 170 74 C168 64 164 56 156 51 C136 42 104 42 86 51 C78 56 74 64 72 74Z',
+    mai: [[68, 62, 50, 54, 74, 42, 0.1], [70, 46, 50, 30, 84, 28, 0.1], [80, 32, 66, 8, 100, 20, 0.1], [96, 22, 94, -2, 116, 16, 0.1], [112, 17, 120, -6, 134, 17, 0], [130, 17, 148, -2, 150, 24, -0.1], [146, 23, 176, 10, 164, 38, -0.1], [160, 34, 192, 32, 172, 52, -0.1], [168, 46, 190, 56, 172, 66, -0.1], [68, 54, 70, 86, 80, 56, 0], [164, 56, 172, 86, 175, 52, 0], [76, 46, 82, 68, 94, 44, 0], [88, 42, 97, 64, 108, 42, 0], [102, 40, 112, 67, 124, 40, 0], [118, 40, 129, 63, 138, 41, 0], [132, 40, 145, 66, 152, 44, 0], [146, 42, 160, 69, 168, 48, 0]],
+    may2: '#7a4c27',
+    do: { ao: ['#33508c', '#263d70'], trong: ['#ffffff', '#e9e9f2'], co: '#3e5d9c', vien: '#1a2747', khan: ['#8fd16a', '#3f7a35'], quan: ['#4a4a57', '#393945', '#1f1f28'], de: '#33508c' },
+    do2: { kieu: 'soc', ao: ['#ffffff', '#ecebf2'], soc: '#e23b3b', vien: '#7a2b35', quan: ['#8b6f52', '#74593f', '#463322'], de: '#e23b3b' },
+    cao: 4,
+    mat: { xep: 2, cao: 10.5, rong: 11.5, day: 3.8, may0: 2, mau: ['#6a452c', '#b98556'] },
+    mieng: (net, to) => { to('M111 118 Q121 121 132 117 Q131 129 121 129 Q112 128 111 118Z', '#9c2f38', '#8a3a34'); to('M114 119.5 Q121 121.5 129 119 L128 122 Q121 123.5 115 122Z', '#fff'); } },
+  juhoon: { gay: [[63, 82, 54, 118, 84, 112, .2], [72, 98, 68, 132, 96, 114, .12], [88, 102, 88, 128, 106, 106, 0]], mang: [[92, 56, 100, 106, 111, 56, .05], [78, 54, 83, 94, 98, 56, .08]], dai: 114, ball: 'xanh',
+    toc: ['#5a3527', '#a06f55', '#2f1a13', '#d7a98d', '#77493a'],
+    khoi: KHOI,
+    sau: [[72, 72, 58, 120, 86, 110, 0.2], [76, 84, 72, 130, 96, 118, 0.1], [170, 72, 184, 118, 156, 110, -0.2], [166, 84, 170, 128, 146, 118, -0.1]],
+    mai: [[84, 24, 70, 10, 104, 17, 0.1], [112, 15, 106, 1, 130, 15, 0.1], [142, 18, 162, 8, 160, 30, -0.1], [67, 58, 66, 102, 82, 68, 0.04], [175, 58, 177, 100, 160, 66, -0.04], [70, 50, 76, 86, 92, 46, 0.05], [160, 46, 169, 84, 174, 52, -0.05], [148, 43, 158, 79, 166, 45, -0.05], [82, 42, 88, 81, 104, 40, 0.08], [134, 40, 147, 77, 154, 42, -0.08], [95, 38, 101, 78, 118, 38, 0.08], [120, 38, 135, 79, 142, 40, -0.08], [108, 38, 115, 75, 130, 38, 0.05]],
+    do: { ao: ['#a9c8e8', '#83a9d2'], trong: ['#fffdf5', '#ece7da'], ke: '#3a3a48', co: '#bcd6f0', vien: '#3f5f86', quan: ['#3b3b47', '#2d2d37', '#18181f'], de: '#83a9d2' },
+    do2: { kieu: 'hoodie', ao: ['#b9a3ea', '#9a80d6'], vien: '#4c3b7d', day: '#ffffff', quan: ['#dfe3ee', '#c5cbdc', '#6d748c'], de: '#9a80d6' },
+    cao: 0,
+    mat: { xep: 0, cao: 11.5, day: 3, mau: ['#5d3a2b', '#a87458'] },
+    mieng: net => net('M114 120 Q118 124 121 121 Q124 124 129 119.5', '#b0503f', 2.2) },
+  seonghyeon: { gay: [[66, 84, 62, 120, 88, 112, .12], [80, 98, 82, 124, 104, 106, .05]], mang: [[90, 62, 98, 100, 110, 62, .05]], dai: 110, ball: 'den',
+    toc: ['#4a2f26', '#85604f', '#26150f', '#b98f7a', '#634437'],
+    sau: [[74, 80, 70, 124, 90, 112, 0.1], [168, 80, 173, 122, 152, 112, -0.1]],
+    mai: [[69, 62, 70, 106, 82, 62, 0.02], [161, 62, 173, 104, 174, 60, 0], [78, 60, 84, 84, 96, 60, 0], [92, 60, 101, 80, 112, 60, 0], [138, 60, 150, 80, 156, 60, 0], [150, 60, 162, 85, 168, 60, 0]],
+    mu: (net, to, doc) => {
+      to('M67 58 C62 14 92 -3 122 -3 C154 -3 180 16 175 58Z', doc(-3, 60, '#3d4a75', '#222a48'));
+      net('M86 42 C86 22 92 12 100 6 M104 40 C104 20 107 10 112 3 M122 40 L122 2 M140 40 C140 20 137 10 132 3 M157 42 C157 22 152 12 144 6', '#1a2140', 2);
+      to('M62 46 C90 34 152 34 180 46 C183 54 182 62 179 69 C150 57 92 57 63 69 C60 62 60 54 62 46Z', doc(36, 68, '#46548a', '#2b3459'));
+      net('M76 46 L77 59 M90 43 L91 55 M105 41 L105 53 M121 40 L121 52 M137 41 L137 53 M152 43 L151 55 M166 46 L165 59', '#202848', 2);
+      net('M80 30 C84 18 92 10 100 7', '#8a98c8', 3);
+    },
+    may2: '#4a2f26',
+    do: { ao: ['#fbf4e4', '#e6dac0'], trong: ['#35343e', '#24232b'], co: '#fffaf0', vien: '#7a6a4e', khan: ['#8fd16a', '#3f7a35'], quan: ['#7f97bd', '#657da6', '#3a4a6a'], de: '#2f3d6b' },
+    do2: { kieu: 'the thao', ao: ['#ff9a56', '#ee7a32'], soc: '#ffffff', vien: '#8a3d12', quan: ['#33508c', '#263d70', '#1a2747'], de: '#ff9a56' },
+    cao: 5,
+    mat: { xep: -2.5, cao: 12, day: 2.4, mau: ['#6d4431', '#bd8763'] },
+    mieng: (net, to) => { to('M111 117.5 Q116 120.5 121 118.5 Q126 120.5 131 117.5 Q131 130 121 130 Q112 130 111 117.5Z', '#9c2f38', '#8a3a34'); to('M115 126.5 Q121 122.5 127 126.5 Q121 131 115 126.5Z', '#ff9a9c'); } },
+  keonho: { gay: [[64, 74, 44, 92, 76, 96, .15], [66, 90, 56, 118, 90, 108, .15], [84, 98, 84, 120, 104, 104, 0]], mang: [[92, 56, 97, 102, 109, 56, .08], [78, 54, 80, 92, 98, 56, .1]], dai: 108, ball: 'vang',
+    toc: ['#26232c', '#686275', '#0e0d12', '#a49eb4', '#3b3743'],
+    khoi: KHOI,
+    sau: [[74, 76, 58, 122, 86, 112, 0.15], [168, 76, 186, 118, 156, 110, -0.15]],
+    mai: [[67, 68, 46, 72, 70, 46, 0.15], [70, 50, 46, 40, 82, 30, 0.15], [80, 32, 62, 10, 102, 19, 0.15], [100, 20, 98, -4, 124, 15, 0.15], [122, 15, 138, -7, 144, 18, 0.1], [140, 18, 170, 0, 160, 32, -0.1], [158, 30, 194, 24, 174, 50, -0.1], [170, 46, 197, 62, 174, 72, -0.1], [66, 58, 64, 102, 80, 62, 0.05], [176, 58, 180, 100, 162, 62, -0.05], [72, 50, 74, 84, 92, 46, 0.1], [84, 44, 88, 78, 106, 42, 0.12], [152, 46, 168, 84, 172, 50, -0.05], [138, 42, 157, 80, 162, 44, -0.08], [98, 40, 104, 88, 122, 41, 0.12], [116, 40, 122, 72, 134, 40, 0.1], [126, 40, 142, 76, 150, 42, -0.1]],
+    may2: '#1c1a21',
+    ruoi2: [[108, 104], [113, 77]],
+    do: { ao: ['#56814f', '#3f653a'], trong: ['#ffffff', '#ebebf0'], co: '#658f5e', vien: '#233b22', quan: ['#4a4a57', '#393945', '#1f1f28'], de: '#56814f' },
+    do2: { kieu: 'so', ao: ['#4a93e8', '#2f74cb'], soc: '#ffffff', so: '7', tay: ['#ffffff', '#e6e6ee'], vien: '#1d3f73', quan: ['#4a4a57', '#393945', '#1f1f28'], de: '#4a93e8' },
+    cao: 6,
+    mat: { xep: 3, cao: 11, day: 4.4, mau: ['#452a20', '#96644a'] },
+    mieng: net => { net('M111 119 Q121 127 132 118', '#b0503f', 2.4); net('M109 117 Q108.500 119 110 120.500 M133.500 115.500 Q135 117.500 133.500 119.500', '#d08a72', 1.5); } }
+};
+
+// Mỗi nhân vật: ve là hàm vẽ, tam là điểm trùng tâm va chạm, co là cỡ trong game. Chim vàng giữ hình pixel gốc
+const SKINS = [{ id: 'goc', ten: 'Chim vàng' }], cuoi = [{ id: 'cortis', ten: 'Cortis Ball', ve: (q, d) => veBong(q, .5 - d), tam: [110, 98], co: .2 }];
+for (const id in NGUOI) {
+  const ten = id[0].toUpperCase() + id.slice(1), n = NGUOI[id];
+  SKINS.push({ id, ten, ve: (q, d) => veNguoi(q, n, d), tam: [122, 116], co: .165 });
+  cuoi.push({ id: id + '-cuoi', ten: ten + ' cưỡi Ball', ve: (q, d) => veCuoi(q, n, d), tam: [113, 146], co: .148 });
+}
+SKINS.push(...cuoi); // hàng trên là người, hàng dưới cưỡi Ball, cùng cột cùng người
+const LE = 20, RONG = 282, CAO = 320; // khung vẽ, đã chừa mép
+function inHinh(s, z, dap) { // vẽ rồi viền đậm quanh, cùng màu viền ống và chim vàng
+  const tam = () => { const a = document.createElement('canvas'); a.width = Math.ceil(RONG * z); a.height = Math.ceil(CAO * z); return a; }, a = tam(), b = tam(), p = a.getContext('2d'), o = b.getContext('2d'), r = 5 * z;
+  p.scale(z, z); p.translate(LE, LE); s.ve(p, dap);
+  for (let i = 0; i < 32; i++) o.drawImage(a, Math.cos(i * Math.PI / 16) * r, Math.sin(i * Math.PI / 16) * r);
+  o.globalCompositeOperation = 'source-in'; o.fillStyle = INK; o.fillRect(0, 0, b.width, b.height);
+  o.globalCompositeOperation = 'source-over'; o.drawImage(a, 0, 0); return b;
+}
+let kho = {}; // ảnh đang dùng, vẽ lại khi đổi nhân vật hoặc đổi cỡ màn hình
+function anh(s, z) {
+  const k = s.id + z.toFixed(3);
+  if (!kho[k]) { if (Object.keys(kho).length > 1) kho = {}; kho[k] = [0, .5, 1].map(d => inHinh(s, z, d)); }
+  return kho[k];
+}
+const chim = [2, 4, 6].map(wy => sprite(36, 26, box => { // chim vàng: ba khung hình vỗ cánh
+  const put = (rows, oy) => rows.forEach((row, y) => [...row].forEach((ch, x) => { if (INKS[ch]) box(INKS[ch], x * 2, (y + oy) * 2, 2, 2); }));
+  put(BIRD, 0); put(WING, wy);
 }));
 let skin = Math.max(0, SKINS.findIndex(s => s.id === load('flappy-skin')));
 function chonSkin(n) {
   skin = (n + SKINS.length) % SKINS.length; save('flappy-skin', SKINS[skin].id);
-  veSkin(); dirty = true; beep(520, 700, .06, 'triangle', .08);
+  veSkin(); sanAnh(); dirty = true; beep(520, 700, .06, 'triangle', .08);
 }
 function veSkin() {
   [...$('chon').children].forEach((b, i) => b.setAttribute('aria-pressed', i === skin));
   $('ten').textContent = SKINS[skin].ten;
+  cv.style.imageRendering = SKINS[skin].ve ? 'auto' : '';
 }
 SKINS.forEach((s, i) => { // hàng trên là vật, hàng dưới là chibi, cùng cột cùng người
-  const b = document.createElement('button'), c = document.createElement('canvas');
-  b.type = 'button'; b.setAttribute('aria-label', s.ten); c.width = 44; c.height = 38; c.getContext('2d').drawImage(s.hinh[1], 0, 0);
+  const b = document.createElement('button'); let c;
+  if (s.ve) { // ô chọn chỉ lấy phần có hình
+    const a = inHinh(s, .5, .5), w = s.id === 'cortis' ? [20, 18, 212, 184] : s.id.endsWith('-cuoi') ? [20, 16, 244, 286] : [20, 16, 244, 280];
+    c = document.createElement('canvas'); c.width = w[2] / 2; c.height = w[3] / 2; c.getContext('2d').drawImage(a, -w[0] / 2, -w[1] / 2); c.className = 'nguoi';
+  } else { c = document.createElement('canvas'); c.width = 36; c.height = 26; c.getContext('2d').drawImage(chim[1], 0, 0); }
+  b.type = 'button'; b.setAttribute('aria-label', s.ten);
   b.onclick = () => { b.blur(); chonSkin(i); }; b.append(c); $('chon').append(b);
 });
 
@@ -300,22 +463,17 @@ const shade = (box, l, w, y, h) => {
 const tube = sprite(PIPE, 1, box => { box(INK, 2, 0, PIPE - 4, 1); shade(box, 2, PIPE - 4, 0, 1); });
 const lip = sprite(PIPE, 24, box => { box(INK, 0, 0, PIPE, 24); shade(box, 0, PIPE, 2, 20); if (window.TET) { box('#ffc83d', 2, 4, PIPE - 4, 4); box('#ffc83d', 2, 16, PIPE - 4, 4); box('#ffe98a', 6, 4, 8, 4); box('#ffe98a', 6, 16, 8, 4); } });
 
-const vet = []; // độ cao chim ở các bước vừa qua, để kéo vệt màu
-function veVet() {
-  const dai = SKINS[skin].dai; if (!dai || S.mode !== 'play') return;
-  const x0 = birdX() - 12, n = vet.length;
-  for (let i = 0; i < n; i += 4) { // mỗi khúc dài 4 điểm, ứng với 4 bước
-    const cao = vet[n - 1 - i], x = px(x0 - i - 4), w = px(x0 - i) - x, day = i > n * .6 ? 2 : 3;
-    dai.forEach((c, k) => { const t = px(cao - 7 + k * 3 + TOP); g.fillStyle = c; g.fillRect(x, t, w, px(cao - 7 + k * 3 + day + TOP) - t); });
-  }
-}
+// Màn chờ: nhân vật hiện to phía trên bảng. Bấm chơi thì thu nhỏ về chỗ bay
+let to = { x: 0, y: 190, z: 1 }, phong = 1;
 function bird(ahead) {
-  veVet();
-  const flying = S.mode !== 'dead' && !calm.matches;
-  const img = SKINS[skin].hinh[flying ? [0, 1, 2, 1][Math.floor(S.t * 12) % 4] : 1];
-  const a = S.mode === 'start' ? 0 : S.mode === 'dead' ? Math.PI / 2 : S.v < 120 ? -.35 : Math.min(Math.PI / 2, -.35 + (S.v - 120) / 150);
-  g.save(); g.translate(px(birdX()), px(S.y + ahead + TOP)); g.rotate(a); g.scale(K, K);
-  g.drawImage(img, -17 - OX * 2, -12 - OY * 2); g.restore();
+  const s = SKINS[skin], flying = S.mode !== 'dead' && !calm.matches, cho = S.mode === 'start';
+  const f = flying ? [0, 1, 2, 1][Math.floor(S.t * 12) % 4] : 1, e = phong * phong * (3 - 2 * phong), pha = (a, b) => a + (b - a) * e;
+  const nga = cho ? 0 : S.mode === 'dead' ? Math.PI / 2 : S.v < 120 ? -.35 : Math.min(Math.PI / 2, -.35 + (S.v - 120) / 150);
+  const nhun = calm.matches ? 0 : Math.sin(S.t * 6) * 5, z = pha(1, to.z);
+  g.save(); g.translate(px(pha(birdX(), to.x)), px(pha(S.y + ahead, to.y + nhun) + TOP)); g.rotate((s.ve ? nga * .6 : nga) * (1 - e)); g.scale(z, z);
+  if (s.ve) { const d = s.co * K; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(anh(s, d * (phong > 0 ? to.z : 1))[f], -(s.tam[0] + LE) * d, -(s.tam[1] + LE) * d, RONG * d, CAO * d); }
+  else { g.scale(K, K); g.drawImage(chim[f], -17, -12); }
+  g.restore();
 }
 
 function draw() {
@@ -365,12 +523,13 @@ function ui() {
   $('sound').setAttribute('aria-pressed', sound);
   window.BXH?.panel($('bxh'), 'flappy', m, S.score);
 }
-// Lúc chờ, bảng che mất chim thì cho chim đậu cao hơn bảng
-let cho = 190;
-function datCho() {
-  const b = $('panel').getBoundingClientRect(), z = innerHeight / (cv.height / K), x = birdX() * z;
-  cho = x > b.left - 30 && x < b.right + 30 ? Math.min(190, b.top / z - TOP - 32) : 190;
-  if (S.mode === 'start' && calm.matches) S.y = cho;
+let hen; // vẽ sẵn ảnh cỡ bay từ lúc chờ, vào chơi khỏi khựng
+function sanAnh() { clearTimeout(hen); hen = setTimeout(() => { const s = SKINS[skin]; if (s.ve) anh(s, s.co * K); }, 60); }
+function datCho() { // chỗ trống còn lại quanh bảng: phía trên nếu màn dọc, bên trái nếu màn ngang
+  if (S.mode !== 'start') return;
+  const b = $('panel').getBoundingClientRect(), m = cv.height / K / innerHeight, trai = b.left * m, tren = b.top * m;
+  to = trai > 60 ? { x: trai / 2, y: 200, z: Math.min(3, trai * .8 / 48) } : { x: W / 2, y: tren / 2 - TOP + 4, z: Math.max(.8, Math.min(3, (tren - 20) / 48)) };
+  dirty = true; sanAnh();
 }
 const pause = () => { if (S.mode === 'play') { S.mode = 'pause'; ui(); } };
 
@@ -411,6 +570,7 @@ function boot(d) {
   if (d && d.S) { S = { ...S, ...d.S, deadAt: 0 }; if (S.mode === 'play') S.mode = 'pause'; }
   addEventListener('resize', () => { size(); datCho(); });
   new ResizeObserver(datCho).observe($('panel'));
+  if (S.mode !== 'start') phong = 0;
   size(); veSkin(); ui(); datCho();
   last = performance.now(); requestAnimationFrame(frame);
 }
