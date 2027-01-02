@@ -783,8 +783,9 @@ const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(pointer: coarse)');
 const KHO = 'temple-luu', luu = { mo: 1, man: {}, bua: false, moc: false, laban: false, tieng: true, vuot: false, ...(get(KHO) || {}) }; // mo: số màn đã mở, man: kết quả tốt nhất từng màn
-const TONG = MAN.map(m => open(m.map).total), CAN = { 4: 70, 9: 150, 14: 240 }, TEN = ['Rừng đền', 'Hang lửa', 'Hầm băng']; // màn trùm cần gom đủ kim cương ở các màn trước
+const TONG = MAN.map(m => open(m.map).total), TEN = ['Rừng đền', 'Hang lửa', 'Hầm băng'];
 while (luu.mo < MAN.length && luu.man[luu.mo - 1]) luu.mo++; // bản cũ chỉ có 5 màn: ai qua rồi thì mở tiếp
+const coLaban = () => man > 10 || man === 10 && luu.laban; // la bàn nằm ở màn 11, vào thẳng màn sau thì có sẵn
 const gom = () => Object.values(luu.man).reduce((a, m) => a + m.d, 0);
 const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== '') e.textContent = text; return e; };
 
@@ -866,14 +867,14 @@ addEventListener('contextmenu', e => { if (e.target === cv || pad.contains(e.tar
 /* ---- Bảng và thanh trên ---- */
 function hud() {
   if (!S) return; const h = $('hp'); if (h.childElementCount !== HP) h.replaceChildren(...Array.from({ length: HP }, () => el('i'))); [...h.children].forEach((e, i) => { e.className = i < S.hp ? 'on' : ''; }); h.setAttribute('aria-label', `Máu ${S.hp} trên ${HP}`);
-  $('lives').textContent = 'x' + mang; $('gems').textContent = S.d + '/' + S.total; $('keys').hidden = !S.keys; $('keyn').textContent = S.keys; $('redn').hidden = !S.red; $('hit').hidden = !S.bua || mode !== 'play' || !touch.matches; $('moc').hidden = !S.moc || mode !== 'play' || !touch.matches; $('cb').hidden = !luu.laban || man < 10; pad.hidden = luu.vuot || !touch.matches || mode !== 'play'; document.body.classList.toggle('nut', !pad.hidden);
+  $('lives').textContent = 'x' + mang; $('gems').textContent = S.d + '/' + S.total; $('keys').hidden = !S.keys; $('keyn').textContent = S.keys; $('redn').hidden = !S.red; $('hit').hidden = !S.bua || mode !== 'play' || !touch.matches; $('moc').hidden = !S.moc || mode !== 'play' || !touch.matches; $('cb').hidden = !coLaban(); pad.hidden = luu.vuot || !touch.matches || mode !== 'play'; document.body.classList.toggle('nut', !pad.hidden);
 }
 const btn = (text, cls, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = () => { wakeAudio(); beep(440, .05); fn(); }; return b; };
 function levels() {
   const ol = el('ol'); ol.id = 'levels';
-  MAN.forEach((m, i) => { if ((i / 5 | 0) !== khu) return; const li = el('li'), r = luu.man[i], khoa = i >= luu.mo || gom() < (CAN[i] || 0), b = btn('', '', () => start(i)), t = el('span', '', `${i + 1}. ${m.ten}`), co = m.map.join('').includes('R');
-    const s = el('small', '', i >= luu.mo ? 'Chưa mở' : khoa ? `Cần ${CAN[i]} kim cương, mới có ${gom()}` : r ? `${r.d}/${TONG[i]} kim cương` + (co ? r.red ? ', có viên đỏ' : ', còn viên đỏ' : '') : `${TONG[i]} kim cương`);
-    b.disabled = khoa; if (r && r.d === TONG[i] && (!co || r.red)) b.classList.add('full'); b.append(t, s); li.append(b); ol.append(li); });
+  MAN.forEach((m, i) => { if ((i / 5 | 0) !== khu) return; const li = el('li'), r = luu.man[i], b = btn('', '', () => start(i)), t = el('span', '', `${i + 1}. ${m.ten}`), co = m.map.join('').includes('R');
+    const s = el('small', '', r ? `${r.d}/${TONG[i]} kim cương` + (co ? r.red ? ', có viên đỏ' : ', còn viên đỏ' : '') : `${TONG[i]} kim cương`);
+    if (r && r.d === TONG[i] && (!co || r.red)) b.classList.add('full'); b.append(t, s); li.append(b); ol.append(li); });
   const tab = el('div', 'tabs'); TEN.forEach((t, i) => { const b = btn(t, i === khu ? 'on' : '', () => { khu = i; panel(); wake(); }); b.setAttribute('aria-pressed', i === khu); tab.append(b); });
   return [tab, ol];
 }
@@ -885,8 +886,8 @@ function panel() {
   if (mode === 'start') P.replaceChildren(h('Temple Rush'), p(luu.mo > 1 ? `${gom()} kim cương` : (touch.matches ? luu.vuot ? 'Vuốt rồi giữ để đi.' : 'Giữ mũi tên để đi.' : 'Đi bằng phím mũi tên.')), ...levels(), row(...options()), home);
   if (mode === 'pause') P.replaceChildren(h('Tạm dừng'), p(`Còn ${mang} mạng`), row(btn('Chơi tiếp', 'main', toggle), btn('Kẹt rồi, bỏ 1 mạng', '', again), btn('Chơi lại màn', '', () => start(man)), btn('Chọn màn', '', map)), row(...options()));
   if (mode === 'over') P.replaceChildren(h('Hết mạng'), p('Chơi lại từ đầu màn nhé.'), row(btn('Chơi lại', 'main', () => start(man)), btn('Chọn màn', '', map)));
-  if (mode === 'won') { const nx = man + 1, thieu = nx < MAN.length && gom() < (CAN[nx] || 0), co = MAN[man].map.join('').includes('R');
-    P.replaceChildren(h(nx === MAN.length ? 'Phá đảo!' : man % 5 === 4 ? 'Qua khu ' + TEN[khu] + '!' : 'Qua màn!'), p(`Kim cương ${S.d}/${S.total}${co ? S.red ? ', có viên đỏ' : ', còn sót viên đỏ' : ''}.` + (thieu ? ` Màn sau cần ${CAN[nx]} viên, mới có ${gom()}.` : '')), row(...(nx < MAN.length && !thieu ? [btn('Màn sau', 'main', () => start(nx))] : []), btn('Chơi lại màn', '', () => start(man)), btn('Chọn màn', '', map))); }
+  if (mode === 'won') { const nx = man + 1, co = MAN[man].map.join('').includes('R');
+    P.replaceChildren(h(nx === MAN.length ? 'Phá đảo!' : man % 5 === 4 ? 'Qua khu ' + TEN[khu] + '!' : 'Qua màn!'), p(`Kim cương ${S.d}/${S.total}${co ? S.red ? ', có viên đỏ' : ', còn sót viên đỏ' : ''}.`), row(...(nx < MAN.length ? [btn('Màn sau', 'main', () => start(nx))] : []), btn('Chơi lại màn', '', () => start(man)), btn('Chọn màn', '', map))); }
   P.scrollTop = 0; if (!touch.matches) P.querySelector('.main, #levels button:not(:disabled)')?.focus({ preventScroll: true });
 }
 function toggle() { if (mode === 'play' && !dead) mode = 'pause'; else if (mode === 'pause') mode = 'play'; else return; clear(); panel(); wake(); }
@@ -972,7 +973,7 @@ function loop(now) {
     if (S.won) win(); else if (S.dead && (dead += dt) > 1.1) again();
     if (say && now > sayT) { say = ''; $('say').hidden = true; }
   }
-  if (luu.laban && man > 9 && S && mode === 'play') { let q = -1, r = -1; for (let i = 0; i < S.g.length; i++) { if (S.g[i] === RED) q = i; if (S.g[i] === EXIT) r = i; } if (q < 0) q = r; const n = q < 0 ? 0 : Math.round(Math.atan2((q / S.w | 0) - S.p.y, q % S.w - S.p.x) / Math.PI * 4); if (n !== huong) { huong = n; $('cb').firstChild.style.transform = `rotate(${n * 45}deg)`; } }
+  if (coLaban() && S && mode === 'play') { let q = -1, r = -1; for (let i = 0; i < S.g.length; i++) { if (S.g[i] === RED) q = i; if (S.g[i] === EXIT) r = i; } if (q < 0) q = r; const n = q < 0 ? 0 : Math.round(Math.atan2((q / S.w | 0) - S.p.y, q % S.w - S.p.x) / Math.PI * 4); if (n !== huong) { huong = n; $('cb').firstChild.style.transform = `rotate(${n * 45}deg)`; } }
   shake = Math.max(0, shake - dt * 14); parts = parts.filter(q => (q.t -= dt) > 0); for (const q of parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 6 * dt; }
   draw(mode === 'play' && !S?.dead ? acc / NHIP : 0, now);
   if (mode === 'play') raf = requestAnimationFrame(loop); // bảng đang mở thì ngừng vẽ

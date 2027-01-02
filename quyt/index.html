@@ -386,7 +386,7 @@ addEventListener('contextmenu', e => { if (e.target === cv || pad.contains(e.tar
 /* ---- Bảng và thanh trên ---- */
 function hud() { const nut = touch.matches && mode === 'play'; pad.hidden = $('hit').hidden = !nut; document.body.classList.toggle('nut', nut); if (!S) return; $('lives').textContent = 'x' + mang; $('gems').textContent = S.d + '/' + L.trung.length; }
 const btn = (text, cls, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = () => { wakeAudio(); beep(440, .05); fn(); }; return b; };
-function levels() { const ol = el('ol'); ol.id = 'levels'; MAN.forEach((m, i) => { const li = el('li'), khoa = i >= luu.mo, d = luu.man[i], n = LS[i].trung.length, b = btn('', d === n ? 'full' : '', () => start(i)); b.disabled = khoa; b.append(el('span', '', `${i + 1}. ${m.ten}`), el('small', '', khoa ? 'Chưa mở' : `${d || 0}/${n} hoa`)); li.append(b); ol.append(li); }); return ol; }
+function levels() { const ol = el('ol'); ol.id = 'levels'; MAN.forEach((m, i) => { const li = el('li'), d = luu.man[i], n = LS[i].trung.length, b = btn('', d === n ? 'full' : '', () => start(i)); b.append(el('span', '', `${i + 1}. ${m.ten}`), el('small', '', `${d || 0}/${n} hoa`)); li.append(b); ol.append(li); }); return ol; }
 function panel() {
   const P = $('panel'), row = (...b) => { const d = el('div', 'row'); d.append(...b); return d; }, home = el('a', '', 'Về sảnh'); home.href = '/'; home.id = 'home';
   P.hidden = mode === 'play'; $('pause').hidden = mode !== 'play'; $('hud').hidden = mode === 'start'; if (mode !== 'play') $('say').hidden = true; hud(); if (mode === 'play') return;
